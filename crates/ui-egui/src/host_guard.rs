@@ -462,6 +462,8 @@ mod tests {
             ("cmd/mailings/merge.rs", 1),
             // view.switchWindows
             ("cmd/view.rs", 1),
+            // //// Neoffice — v0.19.1: Markdown Source's own tests (its `mod tests`) only; the view rewrites the page's document in place.
+            ("cmd/md_source.rs", 4),
             // file.recover
             ("recovery.rs", 2),
         ]

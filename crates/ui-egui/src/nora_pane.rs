@@ -2108,7 +2108,9 @@ mod tests {
         // `view.paperColor` are refused by their family; the Language packs (`proof.packs`, `proof.installPack`, `proof.removePack`) and
         // Set as Default Language (`review.language.preferred`) are the person's by name; the others (`font.missing`, `format.emphasisMark`, the
         // eight `para.*` clean-ups, `select.member`, `smartArt.itemColor`, `text.deleteSentenceBack`) are Nora's.
-        assert_eq!(ids.len(), 671, "WordCraft's commands changed: decide which new ones are the person's, then update this count");
+        // //// Neoffice — v0.19.1 (674): three new. Markdown Source (`view.markdownSource`, `view.markdownSourceText`) is refused by its
+        // family (`view.`); Fit One Page (`layout.fitOnePage`, it shrinks the text to fit a page) is Nora's.
+        assert_eq!(ids.len(), 674, "WordCraft's commands changed: decide which new ones are the person's, then update this count");
         for entry in THE_PERSON_S {
             let known = match entry.strip_suffix('*') {
                 Some(prefix) => ids.iter().any(|id| id.starts_with(prefix)),

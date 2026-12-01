@@ -151,6 +151,8 @@ const RESUME_WORDS: &[(&str, &str, &str)] = &[
     ("hr", "Ova kartica bila je u pozadini: Nora nije mogla djelovati u dokumentu.", "Nastavi"),
     ("sr", "Ова картица била је у позадини: Нора није могла да делује у документу.", "Настави"),
     ("sr-latn", "Ova kartica bila je u pozadini: Nora nije mogla da deluje u dokumentu.", "Nastavi"),
+    // Bosnian, an interface language since upstream's v0.19.0 (Haiku, 01.12.2026).
+    ("bs", "Ova kartica bila je u pozadini: Nora nije mogla djelovati u dokumentu.", "Nastavi"),
     ("bg", "Този раздел беше във фонов режим: Nora не можа да действа в документа.", "Продължи"),
     ("ru", "Эта вкладка была в фоновом режиме: Nora не смогла выполнить действие в документе.", "Продолжить"),
     ("uk", "Ця вкладка була у фоновому режимі: Nora не змогла виконати дію в документі.", "Продовжити"),
@@ -242,6 +244,12 @@ const CORRECTION_WORDS: &[(&str, &str, &str)] = &[
         "U dokumentu ništa nije urađeno: Nora u njemu nije mogla da deluje na vreme. Ponovo zatražite ako i dalje treba.",
         "Nije sve urađeno: deo nije mogao da se izvrši u dokumentu na vreme.",
     ),
+    // Bosnian, an interface language since upstream's v0.19.0 (Haiku, 01.12.2026).
+    (
+        "bs",
+        "U dokumentu ništa nije urađeno: Nora u njemu nije mogla djelovati na vrijeme. Ponovo zatražite ako i dalje treba.",
+        "Nije sve urađeno: dio nije mogao da se izvrši u dokumentu na vrijeme.",
+    ),
     (
         "bg",
         "В документа нищо не беше направено: Нора не можа да действа в него навреме. Заявете отново, ако още ви е нужно.",
@@ -322,6 +330,8 @@ const BUTTON_WORDS: &[(&str, &str, &str)] = &[
     ("hr", "Pitajte Noru", "Nora, asistentica Neoffice"),
     ("sr", "Питајте Nora", "Nora, асистенткиња Neoffice"),
     ("sr-latn", "Pitajte Noru", "Nora, asistentkinja Neoffice"),
+    // Bosnian, an interface language since upstream's v0.19.0 (Haiku, 01.12.2026).
+    ("bs", "Pitajte Noru", "Nora, asistentica Neoffice"),
     ("bg", "Попитайте Nora", "Nora, асистентката на Neoffice"),
     ("ru", "Спросить Nora", "Nora, ассистентка Neoffice"),
     ("uk", "Запитати Nora", "Nora, асистентка Neoffice"),
