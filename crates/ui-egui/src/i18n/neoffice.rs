@@ -106,6 +106,22 @@ pub const FRENCH: &[(&str, &str)] = &[
     ("Remove Extra Spaces in the Whole Document", "Supprimer les espaces superflus dans tout le document"),
     ("Shown in substitute fonts. Click for details.", "Affiché avec des polices de remplacement. Cliquez pour plus de détails."),
     ("Not installed — shown as", "Non installée — affichée comme"),
+    // v0.19's Fit One Page, Markdown Source and Editor pane words that craft-i18n has no French for (the tester of 01.12; Haiku,
+    // 01.12.2026, read against Word's French).
+    ("Fit\nOne Page", "Réduire d'une\npage"),
+    ("Fit One Page", "Réduire d'une page"),
+    ("Markdown Source", "Source Markdown"),
+    ("Markdown Source Text", "Texte source Markdown"),
+    ("Markdown Source takes up to 2 MB of text", "La source Markdown accepte jusqu'à 2 Mo de texte"),
+    ("leave Markdown Source first", "quittez d'abord la source Markdown"),
+    ("only in Markdown Source", "uniquement dans la source Markdown"),
+    (
+        "Saved. Edits in the formatted view meant writing the Markdown out again, so its own layout wasn't kept.",
+        "Enregistré. Les modifications faites dans la vue mise en forme ont obligé à réécrire le Markdown : sa propre mise en page n'a pas été conservée.",
+    ),
+    ("Grammar", "Grammaire"),
+    ("Ignore Once", "Ignorer une fois"),
+    ("Check Again", "Vérifier à nouveau"),
 ];
 
 /// Counts in French, by upstream's English forms (`i18n::tn`): (one, other, French one, French other).
@@ -433,6 +449,22 @@ mod tests {
         let mut seen = std::collections::HashSet::new();
         for (english, _) in FRENCH {
             assert!(seen.insert(*english), "{english:?} is listed twice");
+        }
+    }
+
+    // The words the tester of 01.12 saw in English in a French interface (Layout › Fit One Page, View › Markdown Source,
+    // the Editor pane) are French, through the interface's own lookup.
+    #[test]
+    fn the_v0_19_words_left_in_english_are_french() {
+        let fr = crate::i18n::Lang::all().find(|l| l.code() == "fr").expect("French");
+        for (english, french) in [
+            ("Fit\nOne Page", "Réduire d'une\npage"),
+            ("Markdown Source", "Source Markdown"),
+            ("Grammar", "Grammaire"),
+            ("Ignore Once", "Ignorer une fois"),
+            ("Check Again", "Vérifier à nouveau"),
+        ] {
+            assert_eq!(crate::i18n::tr(fr, english), french, "{english:?}");
         }
     }
 
