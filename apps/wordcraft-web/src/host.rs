@@ -249,11 +249,8 @@ const MAX_OPEN_BYTES: u32 = 512 << 20;
 /// `bytes` as an `ArrayBuffer` or `Uint8Array`, unless it is over [`MAX_OPEN_BYTES`].
 fn bytes(data: &JsValue) -> Option<Vec<u8>> {
     let bytes = js_sys::Reflect::get(data, &JsValue::from_str("bytes")).ok()?;
-    let length = if let Some(array) = bytes.dyn_ref::<js_sys::Uint8Array>() {
-        array.length()
-    } else {
-        bytes.dyn_ref::<js_sys::ArrayBuffer>()?.byte_length()
-    };
+    let length =
+        if let Some(array) = bytes.dyn_ref::<js_sys::Uint8Array>() { array.length() } else { bytes.dyn_ref::<js_sys::ArrayBuffer>()?.byte_length() };
     if length > MAX_OPEN_BYTES {
         log::warn!("the page's file is {length} bytes, over the {} MiB limit: not opened", MAX_OPEN_BYTES >> 20);
         return None;

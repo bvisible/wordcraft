@@ -4,6 +4,7 @@ members = ["crates/*", "apps/*", "xtask"]
 default-members = ["crates/*", "apps/wordcraft", "apps/wordcraft-cli", "xtask"]
 
 [workspace.package]
+# //// Neoffice — the tag v0.19.1 is a release commit off upstream's main (09faec42, which still says 0.18.1): its version, merged here.
 version = "0.19.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"

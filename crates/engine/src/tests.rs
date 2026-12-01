@@ -10519,7 +10519,7 @@ fn review_language_validates_tags_and_marks_text_unchecked() {
     // them; a real language such as fr-FR does wherever its system Hunspell dictionary is installed.
     run(&mut s, "review.language", json!({"lang": "zxx"}));
     assert_eq!(run(&mut s, "review.issues", json!({})), json!([]));
-    // French is proofed: an English word is not a French one.
+    // //// Neoffice — French is proofed (the dictionary the build carries, crate::french): an English word is not a French one.
     run(&mut s, "review.language", json!({"lang": "fr-FR"}));
     assert_eq!(run(&mut s, "review.issues", json!({})).as_array().map(Vec::len), Some(1));
 }

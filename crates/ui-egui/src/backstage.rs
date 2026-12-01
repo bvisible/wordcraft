@@ -149,6 +149,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
             let hosted = app.host_owns_documents();
             egui::ScrollArea::vertical().id_salt("backstage_nav_scroll").auto_shrink([false, false]).show(ui, |ui| {
                 let top = ui.cursor().top();
+                // //// Neoffice — without the document switch pages in a hosted editor (`hosted` above).
                 for (id, label, icon) in PAGES.into_iter().filter(|(id, _, _)| !(hosted && is_document_switch_page(id))) {
                     // No document open (#1129): Info, Save, Save As, Print and Export are greyed out.
                     let on = has_document || works_without_document(id);
