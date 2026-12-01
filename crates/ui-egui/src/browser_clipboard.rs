@@ -41,7 +41,7 @@ pub struct Pending {
 }
 
 /// Said when the browser did not read the clipboard and nothing was pasted.
-pub const CLIPBOARD_REFUSED: &str = "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).";
+pub const CLIPBOARD_REFUSED: &str = "Paste with Ctrl+V (⌘V on a Mac): the browser did not let the editor read the clipboard.";
 
 /// The Paste commands that read the clipboard's text (Paste Special has its own dialog).
 fn reads_the_clipboard(id: &str) -> bool {
