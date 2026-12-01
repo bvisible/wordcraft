@@ -106,7 +106,8 @@ pub(crate) fn tick(app: &mut WordApp) {
     }
     remember(app, id);
     // A new document has no file: its fonts are WordCraft's choice, not a document's from elsewhere.
-    if !app.ui.font_download_notice || app.session.path.is_none() {
+    // //// Neoffice — and a hosting page's editor doesn't send the person to the publishers' pages (`links_outside`): no box by itself.
+    if !app.ui.font_download_notice || app.session.path.is_none() || !app.links_outside() {
         return;
     }
     let fonts = rows(app);
@@ -193,6 +194,8 @@ pub(crate) fn body(app: &mut WordApp, ui: &mut egui::Ui, fonts: &[Row], dont_sho
         return close_row(ui);
     }
     let t = Tokens::get(ui.ctx());
+    // //// Neoffice — see the Download button below.
+    let outside = app.links_outside();
     let mut open_url = None;
     let mut add = false;
     // Everything above the row with Close scrolls when the window is too short for it, so
@@ -246,12 +249,15 @@ pub(crate) fn body(app: &mut WordApp, ui: &mut egui::Ui, fonts: &[Row], dont_sho
                                 ui.label(egui::RichText::new(limits).small().color(t.text_dim));
                             }
                         });
-                        ui.with_layout(crate::rtl::far_side(ui, egui::Align::Center), |ui| {
-                            let tip = crate::i18n::fmt(tl!("Download from {publisher}"), &[("publisher", g.publisher)]);
-                            if ui.add(crate::widgets::primary_button(ui, tl!("Download"))).on_hover_text(format!("{tip}\n{}", g.url)).clicked() {
-                                open_url = Some(g.url.to_string());
-                            }
-                        });
+                        // //// Neoffice — no link to the publisher's page in a hosting page's editor (`links_outside`).
+                        if outside {
+                            ui.with_layout(crate::rtl::far_side(ui, egui::Align::Center), |ui| {
+                                let tip = crate::i18n::fmt(tl!("Download from {publisher}"), &[("publisher", g.publisher)]);
+                                if ui.add(crate::widgets::primary_button(ui, tl!("Download"))).on_hover_text(format!("{tip}\n{}", g.url)).clicked() {
+                                    open_url = Some(g.url.to_string());
+                                }
+                            });
+                        }
                     });
                 });
             ui.add_space(6.0);

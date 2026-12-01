@@ -180,6 +180,13 @@ impl WordApp {
         if self.host_owns_documents() && matches!(page, "home" | "new" | "open") { "info".into() } else { page.into() }
     }
 
+    /// The editor's own links to pages outside the hosting page's site (v0.19.0: the font publishers' download pages of the
+    /// "Get the Missing Fonts" box): only when no page hosts the editor. A hosting page keeps the person on its own site,
+    /// as it does with the community links; a link written in the document stays the document's.
+    pub(crate) fn links_outside(&self) -> bool {
+        !self.services.hide_community_links
+    }
+
     /// The hosting page opens the documents: no Home, New or Open, no other document or window
     /// ([`crate::Services::host_owns_documents`]).
     pub(crate) fn host_owns_documents(&self) -> bool {

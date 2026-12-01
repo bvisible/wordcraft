@@ -251,3 +251,25 @@ fn only_so_many_documents_are_remembered() {
     assert_eq!(a.font_notice_seen.len(), REMEMBERED);
     assert_eq!(a.font_notice_seen.last(), Some(&(REMEMBERED as u64 + 49)));
 }
+
+// //// Neoffice — a hosting page's editor (`Services::hide_community_links`, set with `?host=parent`) sends the person to no page
+// //// outside the page's site: the box doesn't come up by itself, and opened by hand it has no Download link.
+#[test]
+fn a_hosted_editor_neither_brings_up_the_box_nor_links_to_the_publisher() {
+    if aptos_installed() {
+        return;
+    }
+    let mut a = app(true);
+    a.services.hide_community_links = true;
+    let mut h = harness(a);
+    assert_eq!(shown(&h), None, "no box by itself");
+    h.state_mut().run("ui.dialog", json!({"name": "fontDownload"})).unwrap();
+    h.run_steps(3);
+    assert_eq!(shown(&h), Some("fontDownload"));
+    assert!(h.query_by_label("Aptos").is_some(), "the font is still named");
+    assert!(h.query_by_role_and_label(egui::accesskit::Role::Button, "Download").is_none(), "no link to the publisher");
+    for _ in 0..3 {
+        h.step();
+        assert!(!h.output().platform_output.commands.iter().any(|c| matches!(c, egui::OutputCommand::OpenUrl(_))));
+    }
+}

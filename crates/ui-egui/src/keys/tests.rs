@@ -171,6 +171,33 @@ fn a_paste_event_after_mod_shift_v_pasted_formatting_is_ignored() {
     assert_eq!(body(&a), "source pasted", "the next Mod+V pastes");
 }
 
+// //// Neoffice — the browser build reads the clipboard itself for the ribbon's and the menus' Paste (crate::browser_clipboard,
+// //// `Services::read_clipboard_async`): Ctrl+Shift+V (v0.19.0) pastes the browser's paste event's text as text only, once, and
+// //// never also starts that read (which would paste a second time when it arrives).
+#[test]
+fn a_browser_mod_shift_v_pastes_its_event_text_only_without_reading_the_clipboard_again() {
+    let reads = std::rc::Rc::new(std::cell::RefCell::new(0));
+    let counted = reads.clone();
+    let services = crate::Services {
+        read_clipboard_async: Some(Box::new(move |_| *counted.borrow_mut() += 1)),
+        clipboard_html: Some(Box::new(|| Some("<p><b>external</b></p>".into()))),
+        ..Default::default()
+    };
+    let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), services);
+    a.canvas.paste_event_follows_chord = true;
+    let ctx = egui::Context::default();
+    let chord = Modifiers::COMMAND | Modifiers::SHIFT;
+    mods_frame(&ctx, &mut a, chord, vec![key_event(Key::V, true, chord), egui::Event::Paste("external".into())]);
+    crate::browser_clipboard::poll(&mut a);
+    assert_eq!(a.session.doc.plain_text(wordcraft_doc::StoryRef::Body), "external", "pasted once");
+    let bold = a.session.run("format.state", &json!({})).unwrap().get("bold").and_then(serde_json::Value::as_bool);
+    assert_ne!(bold, Some(true), "text only");
+    assert_eq!(*reads.borrow(), 0, "the paste event carries the text: no read of the clipboard");
+    // The ribbon's Keep Text Only, with no text, still reads it.
+    a.run("edit.pasteText", json!({})).unwrap();
+    assert_eq!(*reads.borrow(), 1);
+}
+
 /// #5616: on a desktop, Mod+Shift+V with nothing copied pastes the text; releasing Shift before V
 /// leaves the V release as plain Mod+V, which mustn't paste a second time through the picture hook.
 /// Likewise after pasting copied formatting.

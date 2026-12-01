@@ -960,7 +960,11 @@ pub fn status_bar(app: &mut WordApp, ui: &mut Ui) {
                                     ui.label(crate::i18n::tn((count - SHOWN) as u64, "…and {n} more", "…and {n} more"));
                                 }
                                 ui.separator();
-                                if missing.iter().any(|f| f.download.is_some()) && ui.button(tl!("Get the Missing Fonts…")).clicked() {
+                                // //// Neoffice — the box sends the person to the publishers' pages: not in a hosting page's editor.
+                                if app.links_outside()
+                                    && missing.iter().any(|f| f.download.is_some())
+                                    && ui.button(tl!("Get the Missing Fonts…")).clicked()
+                                {
                                     let _ = app.run("ui.dialog", json!({"name": "fontDownload"}));
                                     ui.close();
                                 }
