@@ -132,6 +132,14 @@ pub(super) fn dispatch(app: &mut WordApp, key: Key, m: Modifiers) -> bool {
         if m.alt && !crate::widgets::enabled(app, spec.id) {
             return false;
         }
+        // //// Neoffice — the browser follows Mod+V with its paste event, which carries the clipboard's text and pastes it on
+        // the canvas (`egui::Event::Paste`, keys/canvas.rs). Upstream runs Paste from the key too, which pastes nothing there
+        // (or its own copy); in this fork a Paste with no text reads the clipboard in the browser (crate::browser_clipboard),
+        // so Ctrl+V pasted the text twice. On the canvas the key leaves the paste to the browser's event; with the canvas
+        // unfocused (after a click on the ribbon, say), where no paste event is taken, the key's Paste still reads.
+        if spec.id == "edit.paste" && browser_paste_follows(app, key, m) {
+            return true;
+        }
         // Mod+Shift+V pastes the formatting Mod+Shift+C (or the Format Painter) picked up; with
         // none picked up it pastes the clipboard as text only, as Word for Windows does (#1537,
         // #4943). Another key bound to Paste Formatting only pastes formatting.
@@ -170,6 +178,11 @@ pub(super) fn dispatch(app: &mut WordApp, key: Key, m: Modifiers) -> bool {
         return true;
     }
     false
+}
+
+// //// Neoffice — see `dispatch`: Mod+V on the canvas of a browser build, which the browser's paste event follows.
+fn browser_paste_follows(app: &WordApp, key: Key, m: Modifiers) -> bool {
+    app.canvas.paste_event_follows_chord && app.canvas.focused && key == Key::V && m.command && !m.shift && !m.alt
 }
 
 /// How a command bound to a plain key runs when Shift is also held and nothing is bound to the

@@ -198,6 +198,53 @@ fn a_browser_mod_shift_v_pastes_its_event_text_only_without_reading_the_clipboar
     assert_eq!(*reads.borrow(), 1);
 }
 
+// //// Neoffice — the browser follows Ctrl+V with its paste event, which pastes the clipboard's text: the key must not also start the
+// //// browser build's read of the clipboard (crate::browser_clipboard), whose answer pasted the same text a second time (the tester
+// //// of 01.12: « ABC-PLAIN » twice). Nor paste the editor's own copy beside the event's text. With the canvas unfocused (after a
+// //// click on the ribbon), where no paste event is taken, Ctrl+V still pastes, through that read.
+#[test]
+fn a_browser_mod_v_pastes_its_event_text_once_without_reading_the_clipboard() {
+    use crate::browser_clipboard::{ClipboardInbox, ClipboardRead, poll};
+    let reads: std::rc::Rc<std::cell::RefCell<Vec<ClipboardInbox>>> = std::rc::Rc::default();
+    let started = reads.clone();
+    let services = crate::Services { read_clipboard_async: Some(Box::new(move |inbox| started.borrow_mut().push(inbox))), ..Default::default() };
+    let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), services);
+    a.canvas.paste_event_follows_chord = true;
+    a.canvas.focused = true;
+    // Any read started answers what the browser's clipboard holds, as the browser would.
+    let answer = |reads: &std::rc::Rc<std::cell::RefCell<Vec<ClipboardInbox>>>, text: &str| {
+        for inbox in reads.borrow().iter() {
+            *inbox.lock().unwrap() = Some(ClipboardRead { text: Some(text.into()), ..Default::default() });
+        }
+    };
+    let body = |a: &WordApp| a.session.doc.plain_text(wordcraft_doc::StoryRef::Body);
+    let ctx = egui::Context::default();
+    let ctrl = Modifiers { ctrl: true, command: true, ..Default::default() };
+    mods_frame(&ctx, &mut a, ctrl, vec![key_event(Key::V, true, ctrl), egui::Event::Paste("ABC-PLAIN".into())]);
+    answer(&reads, "ABC-PLAIN");
+    poll(&mut a);
+    mods_frame(&ctx, &mut a, Modifiers::NONE, vec![key_event(Key::V, false, Modifiers::NONE)]);
+    assert_eq!(body(&a), "ABC-PLAIN", "pasted once");
+    assert_eq!(reads.borrow().len(), 0, "the paste event carries the text: no read of the clipboard");
+    // The editor's own copy is not pasted beside the event's text either.
+    a.run("select.text", json!({"text": "ABC-PLAIN"})).unwrap();
+    a.run("edit.copy", json!({})).unwrap();
+    a.run("select.collapse", json!({"end": true})).unwrap();
+    mods_frame(&ctx, &mut a, ctrl, vec![key_event(Key::V, true, ctrl), egui::Event::Paste("ABC-PLAIN".into())]);
+    answer(&reads, "ABC-PLAIN");
+    poll(&mut a);
+    assert_eq!(body(&a), "ABC-PLAINABC-PLAIN", "the second Ctrl+V pasted once too");
+    // The canvas unfocused: no paste event is taken there, the key's Paste reads the clipboard and pastes it, once.
+    a.canvas.focused = false;
+    let events = vec![egui::Event::ModifiersChanged(ctrl), key_event(Key::V, true, ctrl)];
+    ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| super::shortcuts::global_shortcuts(&mut a, ui.ctx()))
+        .drop_without_applying_deltas();
+    assert_eq!(reads.borrow().len(), 1, "the key read the clipboard");
+    answer(&reads, "-X");
+    poll(&mut a);
+    assert_eq!(body(&a), "ABC-PLAINABC-PLAIN-X");
+}
+
 /// #5616: on a desktop, Mod+Shift+V with nothing copied pastes the text; releasing Shift before V
 /// leaves the V release as plain Mod+V, which mustn't paste a second time through the picture hook.
 /// Likewise after pasting copied formatting.
