@@ -201,10 +201,11 @@ their own `//// Neoffice — added file` header.
   pastes the editor's copy). Its Ctrl+Shift+V (text only, #1537) pastes the browser's paste event's text and never also starts our read: a test in
   `crates/ui-egui/src/keys/tests.rs` (marked) holds it.
 
-- **A `.doc` written by macOS's `textutil`** opens with its text: its MiniFAT, which no stream uses, is full of zeros and `cfb` refuses the
-  file. `wordcraft_doc::cfb_guard::repair_unused_minifat` (marked, in `crates/doc/src/cfb_guard.rs`, with its tests) marks it free; since v0.19.0
-  upstream's reader is craft-libs' `craft-doc-binary`, so `crates/docbin/src/lib.rs` retries it once on the repaired copy when the container is
-  refused (`read_with_password`, `is_encrypted`, marked), and `crates/docbin/src/tests.rs` builds such a file (marked).
+- **A `.doc` written by macOS's `textutil`** (its MiniFAT, which no stream uses, is full of zeros; the `cfb` crate refuses it, and such a
+  `.doc` opened as an empty document): the fork marked that MiniFAT free before reading (`cfb_guard::repair_unused_minifat`). Since v0.19.0 the
+  reader is craft-libs' `craft-doc-binary`, which opens such a file as it is: the repair is gone (2026-12-01, `crates/doc/src/cfb_guard.rs` and
+  `crates/docbin/src/lib.rs` are upstream's), and `crates/docbin/src/tests.rs` keeps the shared reader to it (a file built that way opens with
+  its text, and no cut or bent copy of it panics the reader; marked).
 
 - **No link out of the hosting page's site** (`WordApp::links_outside`, `host_guard.rs`; the same flag as the community links): upstream's
   v0.19.0 "Get the Missing Fonts" box (`crates/ui-egui/src/font_download.rs`) links to the font publishers' download pages (Microsoft's Aptos and

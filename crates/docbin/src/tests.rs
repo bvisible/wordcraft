@@ -149,7 +149,9 @@ fn assert_body_texts(doc: &wordcraft_doc::Document, expected: &[&str]) {
 
 // //// Neoffice — a .doc laid out as macOS's `textutil -convert doc` writes it: version 3, every stream at least the cutoff
 // //// (4096 bytes, so in regular sectors), a root mini stream of two mini sectors that nothing uses, and a MiniFAT sector
-// //// of zeros. `cfb` refuses it as it is; the reader opens it (read_with_password, cfb_guard::repair_unused_minifat).
+// //// of zeros. `cfb` refuses it as it is; such a .doc opened as an empty document until the fork marked that MiniFAT free
+// //// before reading. Since v0.19.0 the reader is craft-libs' `craft-doc-binary`, which opens it as it is: the fork's repair is
+// //// gone, and these tests keep the shared reader to it.
 fn with_unused_minifat_of_zeros(file: &[u8]) -> Vec<u8> {
     const S: usize = 512;
     const FREE: u32 = 0xFFFF_FFFF;
@@ -241,21 +243,10 @@ fn a_doc_whose_minifat_nobody_uses_is_zeros_opens_with_its_text() {
 }
 
 #[test]
-fn a_stream_one_byte_under_the_cutoff_keeps_the_minifat_as_it_is() {
-    // The 0Table entry says 4095 bytes: a stream of the mini stream, whose chains are in the MiniFAT.
-    let doc = text_doc(&[Piece { compressed: true, text: "Budget\r".into() }], &[], 0);
-    let mut file = with_unused_minifat_of_zeros(&doc);
-    let table_entry = 2 * 512 + 2 * 128;
-    file[table_entry + 120..table_entry + 124].copy_from_slice(&4095u32.to_le_bytes());
-    assert_eq!(wordcraft_doc::cfb_guard::repair_unused_minifat(&file), None);
-}
-
-#[test]
-fn a_broken_textutil_like_file_never_panics_the_repair_or_the_reader() {
+fn a_broken_textutil_like_file_never_panics_the_reader() {
     let doc = text_doc(&[Piece { compressed: true, text: "Budget 2026\r".into() }], &[], 0);
     let file = with_unused_minifat_of_zeros(&doc);
     for len in (0..file.len()).step_by(61) {
-        let _ = wordcraft_doc::cfb_guard::repair_unused_minifat(&file[..len]);
         let _ = read(&file[..len]);
     }
     // Every byte of the header and of the directory, each set to a few values.
@@ -263,23 +254,8 @@ fn a_broken_textutil_like_file_never_panics_the_repair_or_the_reader() {
         for value in [0x00, 0x01, 0x7F, 0xFE, 0xFF] {
             let mut bent = file.clone();
             bent[at] = value;
-            let _ = wordcraft_doc::cfb_guard::repair_unused_minifat(&bent);
             let _ = read(&bent);
         }
-    }
-}
-
-#[test]
-fn a_doc_whose_mini_stream_is_in_use_is_not_touched() {
-    // A small stream lives in the mini stream: its MiniFAT is needed as it is, and a broken one stays an error.
-    let doc = text_doc(&[Piece { compressed: true, text: "Budget\r".into() }], &[], 0);
-    assert_eq!(wordcraft_doc::cfb_guard::repair_unused_minifat(&doc), None);
-    let mut broken = doc.clone();
-    let first = u32::from_le_bytes(broken[0x3C..0x40].try_into().expect("header")) as usize;
-    if first < 0xFFFF_FFFA {
-        let at = (first + 1) * 512;
-        broken[at..at + 512].fill(0);
-        assert_eq!(wordcraft_doc::cfb_guard::repair_unused_minifat(&broken), None);
     }
 }
 
