@@ -269,6 +269,8 @@ impl eframe::App for WebShell {
             }
         }
         self.app.ui(ui);
+        // //// Neoffice — a link opened this pass goes to a tab of its own: in the page's frame it would replace the editor (links.rs).
+        crate::links::open_beside(ui.ctx());
     }
 }
 

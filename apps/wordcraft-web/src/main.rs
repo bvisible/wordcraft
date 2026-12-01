@@ -30,6 +30,9 @@ mod nora_origin;
 // //// Neoffice — added module: when upstream's page command API may be installed (never in a hosted editor), tested natively.
 #[cfg(any(target_arch = "wasm32", test))]
 mod api_policy;
+// //// Neoffice — added module: a link the editor opens goes to a tab of its own, never in the editor's place (links.rs).
+#[cfg(any(target_arch = "wasm32", test))]
+mod links;
 
 #[cfg(target_arch = "wasm32")]
 mod api;

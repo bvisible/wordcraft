@@ -287,6 +287,29 @@ mod tests {
         assert_eq!(got.borrow_mut().pop().unwrap().0, "Notes.docx");
     }
 
+    // About shows no link to the editor of origin (its site, its source on GitHub), hosted or not.
+    #[test]
+    fn about_links_to_nothing_of_the_editor_of_origin() {
+        use egui_kittest::kittest::Queryable;
+        for services in [Services::default(), Services { hide_community_links: true, host_owns_documents: true, ..Default::default() }] {
+            let mut a = WordApp::new(Session::new(wordcraft_doc::Document::new()), services);
+            a.run("ui.dialog", json!({"name": "about"})).unwrap();
+            let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_ui_state(
+                |ui, app: &mut WordApp| {
+                    let ctx = ui.ctx().clone();
+                    app.logic(&ctx);
+                    app.ui(ui);
+                },
+                a,
+            );
+            h.run();
+            assert!(h.query_by_label_contains("MIT OR Apache-2.0").is_some(), "About is open, with its licence");
+            for origin in ["getartcraft.com", "github.com/storytold"] {
+                assert!(h.query_by_label_contains(origin).is_none(), "About links to {origin}");
+            }
+        }
+    }
+
     // The community links (Discord) are there unless the hosting page hides them.
     #[test]
     fn community_links_are_hidden_only_when_the_host_says_so() {

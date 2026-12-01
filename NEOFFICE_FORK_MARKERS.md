@@ -199,7 +199,16 @@ their own `//// Neoffice — added file` header.
   `read_clipboard` in `apps/wordcraft-web/src/web.rs` (and the web-sys features `Clipboard`, `ClipboardItem`, `Navigator`), marked lines in
   `app.rs`, `app/commands.rs`, `lib.rs`, `window_ui.rs` and `i18n/neoffice.rs`. Upstream's v0.19.0 has no read of its own (its web Paste still
   pastes the editor's copy). Its Ctrl+Shift+V (text only, #1537) pastes the browser's paste event's text and never also starts our read: a test in
-  `crates/ui-egui/src/keys/tests.rs` (marked) holds it.
+  `crates/ui-egui/src/keys/tests.rs` (marked) holds it. Ctrl+V too (2026-12-01, after a tester found the text pasted twice, already so in
+  0.18.1): the browser sends Mod+V as a key and then a paste event; upstream runs Paste from the key (`dispatch` in `keys/shortcuts.rs`), which
+  in this fork read the clipboard and pasted a second time. On the canvas of a browser build the key now leaves the paste to the event
+  (`browser_paste_follows`, marked); with the canvas unfocused, where no paste event is taken, the key still reads. Its test is in
+  `keys/tests.rs` (marked).
+
+- **No link to the editor of origin, and no link in the editor's place** (2026-12-01): About has no link to upstream's site or its source on
+  GitHub, hosted or not (`about_dialog` in `crates/ui-egui/src/dialogs/dispatch.rs`, marked; a test in `host_guard.rs`); the licence line keeps
+  the attribution. egui's hyperlinks open in the same tab unless a modifier key is held, which in a hosting page's frame replaced the editor:
+  the new file `apps/wordcraft-web/src/links.rs` sends every link of a pass to a tab of its own (called at the end of `WebShell::ui`, marked).
 
 - **A `.doc` written by macOS's `textutil`** (its MiniFAT, which no stream uses, is full of zeros; the `cfb` crate refuses it, and such a
   `.doc` opened as an empty document): the fork marked that MiniFAT free before reading (`cfb_guard::repair_unused_minifat`). Since v0.19.0 the
