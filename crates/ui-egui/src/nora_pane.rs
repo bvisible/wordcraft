@@ -205,6 +205,16 @@ pub fn open_as_remembered(app: &mut WordApp, offered: bool) -> Result<Value, Str
     app.execute("ui.nora", json!({"value": offered && PaneMemory::new(MEMORY).open()}))
 }
 
+/// The `ui.nora` command: `value` true or false shows or hides the pane; no value reads it.
+pub(crate) fn ui_nora(app: &mut WordApp, p: &Value) -> Result<Value, String> {
+    match p.get("value") {
+        None => {}
+        Some(Value::Bool(on)) => app.ui.nora_pane = *on,
+        Some(_) => return Err("`value` must be true or false".into()),
+    }
+    Ok(json!({"nora": app.ui.nora_pane}))
+}
+
 /// Keeps whether the person left the pane open (their close or the rail's click), in the browser.
 pub(crate) fn remember(open: bool) {
     PaneMemory::new(MEMORY).remember(open);

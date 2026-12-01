@@ -107,6 +107,7 @@ pub fn start() {
                     // Pasted pictures wait apart from dropped files: the app inserts one only when the page is the edit target (#1349).
                     app.services.pasted = Some(pasted);
                     app.autosave = false;
+                    app.tell_about_font_downloads();
                     // //// Neoffice — who signs before the stored preferences (see below).
                     let unsigned = (app.session.author.clone(), app.session.initials.clone());
                     // Preferences from an earlier visit (#2132), as the desktop app reads `ui.json`.

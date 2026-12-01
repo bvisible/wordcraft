@@ -282,7 +282,9 @@ fn repeated_words_are_reported_in_french() {
     let text = "Il a a mangé le le gâteau, nous nous régalons.";
     let issues = check_text(text, &[(0..text.len(), french())]);
     let messages: Vec<&str> = issues.iter().map(|i| i.message.as_str()).collect();
-    assert_eq!(messages, ["Mot répété : « a »", "Mot répété : « le »"], "{issues:?}");
+    // craft-proof's French grammar (upstream's, since the craft-libs fork's ffba833) writes French typography: a no-break space
+    // before the colon and inside the guillemets.
+    assert_eq!(messages, ["Mot répété\u{a0}: «\u{a0}a\u{a0}»", "Mot répété\u{a0}: «\u{a0}le\u{a0}»"], "{issues:?}");
 }
 
 /// The elision outranks a correction only where it is the likelier thought: `jai` is `j'ai`, `dosier` is `dossier`.

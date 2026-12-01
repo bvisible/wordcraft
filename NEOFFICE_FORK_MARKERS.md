@@ -10,8 +10,9 @@ At the next upstream merge, `grep -rn "////"` in the source plus this file give 
 picture of what is ours and why.
 
 - **Upstream**: `storytold/wordcraft`, branch `main`.
-- **Base of the divergence**: `079f478bd85df7bcc567e3bafa7d7219096f9c3c`, the tag `v0.18.1` (`v0.18.0`, 2026-11-11, is the real version;
-  `v0.18.1`, 2026-11-12, only fixes Flatpak), merged on 2026-11-12 (before: `5cd53f184aab11def13b7fced18727159b9bc96a`, the tag `v0.14.0`, merged on 2026-11-02;
+- **Base of the divergence**: `5d658dc033f3139926839bffd6ae0eef558c210c`, the tag `v0.19.1` (2026-11-25, a release commit off upstream's `main`
+  `09faec42`, "pre-UI-port": the check's common ancestor with `main` is `09faec42`), merged on 2026-12-01 (before: `079f478bd85df7bcc567e3bafa7d7219096f9c3c`,
+  the tag `v0.18.1`, merged on 2026-11-12; `5cd53f184aab11def13b7fced18727159b9bc96a`, the tag `v0.14.0`, merged on 2026-11-02;
   `9130181`, the tag `v0.10.0`, merged on 2026-10-23, and `a9afeb4`, upstream's `main` of 2026-10-14; `version-15` was cut at the tag `v0.6.1`,
   `7dfa6b0`, on 2026-10-13). Move it at each upstream merge. The check works it out itself (the common ancestor with
   upstream's `main`), so this line is for the reader.
@@ -60,7 +61,7 @@ their own `//// Neoffice — added file` header.
   that change left (`Session::rev`), so it never takes back the person's own work, also after they
   undid Nora's change and typed; an action that changed nothing answers with `"changed": false` and
   leaves nothing for the pane's Undo (craft-nora offers no Undo for it either, from `9d28340` on;
-  `Cargo.toml` pins `adbcef6`). While Nora works the panel's Send button is a Stop button, and a failure of
+  `Cargo.toml` pins `ffba833`, the fork's merge of upstream craft-libs `main` `d73e274`, whose Nora crates are those of `8fe8f1f`). While Nora works the panel's Send button is a Stop button, and a failure of
   the connection to Nora is said in the interface language (`error_words`, French in `i18n/neoffice.rs`). At the undo limit (500 steps) the pane counts Nora's steps with
   upstream's `Session::undo_mark` (v0.10.0; ours, `undo_pushed`, gave the same count and is gone) and rolls a
   failed action back with `Session::edit_snapshot_whole`, added in `crates/engine/src/session/snapshot.rs` (marked):
@@ -170,8 +171,11 @@ their own `//// Neoffice — added file` header.
 - **French spelling, redone on upstream's `craft-proof`** (2026-11-12): upstream moved `crates/proof` out of the repository (v0.15.0) into
   craft-libs' `craft-proof`, and made French a downloaded Language pack (`fr.tar.zst`); a browser build can neither read a folder nor
   download. Our `crates/proof` is gone (the merge took upstream's deletion, our `fr/` module with it), and French is rebuilt on the new crate:
-  **`craft-proof` comes from Neoffice's craft-libs fork** (`Cargo.toml`, `wordcraft-proof`, revision `2cc39ca`: upstream's `01315d9` plus
-  nine generic commits, described in that fork's `NEOFFICE_FORK_MARKERS.md`): dictionaries a program carries inside itself
+  **`craft-proof` comes from Neoffice's craft-libs fork** (`Cargo.toml`, `wordcraft-proof`, revision `ffba833` since 2026-12-01: upstream's
+  `main` `d73e274`, which has upstream's own French grammar and suggestions, merged with nine generic commits described in that fork's
+  `NEOFFICE_FORK_MARKERS.md`; before, `2cc39ca` on upstream's `01315d9`). Upstream's v0.19.1 pins an older craft-proof (`93dac78c`), so the fork's
+  is newer than the release expects: it knows Gujarati and Hindi, which `crates/ui-egui/src/options.rs` names as upstream's `main` does (marked),
+  and its French messages write French typography (`Mot répété : « a »` with no-break spaces, `french_cases.rs`). dictionaries a program carries inside itself
   (`craft_proof::embedded::embed_dictionary`), the affix engine's `watts`, `L'ALLEMAGNE` and KEEPCASE-homonym fixes (`Bit`, `Bar`), `km²` and
   `l'OTAN`, suggestions with an elision (`jai` is `j'ai` first, `dacord` is `d'accord`) and the wrong part of a hyphenated word, and French repeated-word and
   spacing checks. Here: the new file `crates/engine/src/french.rs` embeds the dictionary (`assets/spelling/fr/`, Grammalecte's "classique",
@@ -188,9 +192,34 @@ their own `//// Neoffice — added file` header.
   entries upstream's catalogs lack (Spanish (Latin America), Spanish (Uruguay), French (Switzerland)). `neoffice-web.yml` fails when the
   dictionary's label is not in the wasm.
 
+- **The browser's Paste from the ribbon and the menus** (2026-12-01): in a browser only Ctrl+V's paste event carries the system
+  clipboard; upstream's Paste, Keep Text Only and Merge Formatting from the ribbon or the right-click menu pasted the editor's own copy, or
+  nothing. They now ask the browser to read the clipboard (`navigator.clipboard.read`, `readText` where `read` is missing) and run when the
+  read arrives, with its text and HTML: the new file `crates/ui-egui/src/browser_clipboard.rs` (its four tests), `Services::read_clipboard_async`,
+  `read_clipboard` in `apps/wordcraft-web/src/web.rs` (and the web-sys features `Clipboard`, `ClipboardItem`, `Navigator`), marked lines in
+  `app.rs`, `app/commands.rs`, `lib.rs`, `window_ui.rs` and `i18n/neoffice.rs`. Upstream's v0.19.0 has no read of its own (its web Paste still
+  pastes the editor's copy). Its Ctrl+Shift+V (text only, #1537) pastes the browser's paste event's text and never also starts our read: a test in
+  `crates/ui-egui/src/keys/tests.rs` (marked) holds it.
+
+- **A `.doc` written by macOS's `textutil`** opens with its text: its MiniFAT, which no stream uses, is full of zeros and `cfb` refuses the
+  file. `wordcraft_doc::cfb_guard::repair_unused_minifat` (marked, in `crates/doc/src/cfb_guard.rs`, with its tests) marks it free; since v0.19.0
+  upstream's reader is craft-libs' `craft-doc-binary`, so `crates/docbin/src/lib.rs` retries it once on the repaired copy when the container is
+  refused (`read_with_password`, `is_encrypted`, marked), and `crates/docbin/src/tests.rs` builds such a file (marked).
+
+- **No link out of the hosting page's site** (`WordApp::links_outside`, `host_guard.rs`; the same flag as the community links): upstream's
+  v0.19.0 "Get the Missing Fonts" box (`crates/ui-egui/src/font_download.rs`) links to the font publishers' download pages (Microsoft's Aptos and
+  Cascadia). In a hosted editor it does not come up by itself, the status bar's missing-fonts menu does not offer it, and opened by a command it
+  has no Download button (marked lines in `font_download.rs` and `chrome.rs`, a test in `font_download/tests.rs`). The fonts are still named, and
+  Add Font… stays.
+
+- **The merge of v0.19.1** (2026-12-01): upstream moved the formats (DOCX, RTF, ODF, the `.doc` reader, Markdown, HTML, LaTeX, MathML, ZIP,
+  images, metafiles) into craft-libs crates at `93dac78c` (zip 9.1.0, past GHSA-m665-v7pm-7grj); the fork's clippy fixes in the table tests were
+  made upstream too (taken). No upstream workflow of this release notifies a service or runs at night; `printing.yml` and `house-rules.yml` run on
+  `main` and pull requests only, which this fork has none of.
+
 ## Files that cannot carry a comment
 
 | File | Why it is ours |
 |---|---|
 | `assets/spelling/fr/fr.aff.deflate`, `assets/spelling/fr/fr.dic.deflate` | The Grammalecte French dictionary (MPL 2.0), compressed byte for byte; the French dictionary the build carries (`crates/engine/src/french.rs`). Source, licence and SHA-256 in `ATTRIBUTION.md`. |
-| `Cargo.lock` | Lists `craft-nora` and `craft-nora-ui` (git, from Neoffice's `craft-libs` fork) for the Nora pane. On a merge conflict, take upstream's file and run `cargo metadata`: cargo writes our two entries back. |
+| `Cargo.lock` | Lists `craft-nora` and `craft-nora-ui` (git, from Neoffice's `craft-libs` fork) for the Nora pane, and `craft-proof` from the same fork (French). On a merge conflict, take upstream's file and run `cargo metadata`: cargo writes our entries back. Since 2026-12-01 it also takes `url` 2.5.9 (and `form_urlencoded` 1.2.3) where v0.19.1 has 2.5.8 (RUSTSEC-2026-0592; `url` is only in the desktop build, through `webbrowser`): `cargo update -p url --precise 2.5.9` after taking upstream's file, until upstream's lock has it. |

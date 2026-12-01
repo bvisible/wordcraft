@@ -1,7 +1,8 @@
+// //// Neoffice — `keeps_everything` is asked through `WordApp::saved_whole` (host_guard.rs), which adds a text file saved in place.
 use super::{
     DefaultApp, MAX_RECENT, SaveChoice, SaveInFlight, Value, WordApp, applied_font, async_saves, chrome, colors, crop, dialogs, dialogs_table_style,
-    file_dialogs, i18n, json, keeps_everything, keytips, now_ms, options, panes, paste_picture, printing, push_recent_font, system_clipboard,
-    table_pen, theme, widgets, zotero,
+    file_dialogs, i18n, json, keytips, now_ms, options, panes, paste_picture, printing, push_recent_font, system_clipboard, table_pen, theme,
+    widgets, zotero,
 };
 
 impl WordApp {
@@ -36,6 +37,10 @@ impl WordApp {
             let why = tl!("This document is opened from the page that hosts the editor.").to_string();
             self.status(why.clone());
             return Err(why);
+        }
+        // While Markdown Source is open, Undo and Redo work on its typing, as Ctrl+Z does there.
+        if matches!(id, "edit.undo" | "edit.redo") && self.session.md_source.is_some() {
+            return crate::md_source::undo(self, id == "edit.redo");
         }
         // Comment text still being typed is written first, so a save or export has it and a
         // close, New or Open counts it as a change (#1348). A draft the document refuses is not
@@ -154,7 +159,9 @@ impl WordApp {
         // Web: saving and exporting become downloads.
         if self.services.download.is_some() && matches!(id, "file.save" | "file.saveAs" | "file.exportPdf" | "file.exportPng") {
             let name = params.get("path").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| self.web_save_name(id));
-            let name = if id == "file.exportPdf" && !name.ends_with(".pdf") { format!("{name}.pdf") } else { name };
+            // Inspect only the suffix bytes: no full-name allocation or UTF-8 slicing.
+            let has_pdf_suffix = name.as_bytes().last_chunk::<4>().is_some_and(|suffix| suffix.eq_ignore_ascii_case(b".pdf"));
+            let name = if id == "file.exportPdf" && !has_pdf_suffix { format!("{name}.pdf") } else { name };
             // A save with a password encrypts this and later saves (`file.save`'s `password`).
             if matches!(id, "file.save" | "file.saveAs")
                 && let Some(pw) = params.get("password").filter(|v| !v.is_null())
@@ -164,6 +171,14 @@ impl WordApp {
                 }
                 self.session.run("file.encrypt", &json!({"password": pw})).map_err(|e| e.to_string())?;
             }
+            // Like a failed native save, a failed serialization or delivery keeps the save stamps.
+            let before_stamp = (
+                self.session.doc.settings.zoom,
+                self.session.doc.core.last_modified_by.clone(),
+                self.session.doc.core.created.clone(),
+                self.session.doc.core.modified.clone(),
+                self.session.doc.core.revision,
+            );
             // A save is a save, download or not: advance the revision and modified stamp (#262).
             if matches!(id, "file.save" | "file.saveAs") {
                 self.session.stamp_save();
@@ -172,7 +187,19 @@ impl WordApp {
             let password =
                 if matches!(id, "file.save" | "file.saveAs") { self.session.password.as_ref().map(wordcraft_engine::Password::as_str) } else { None };
             let opts = wordcraft_engine::cmd::file::export_options(&self.session, &params);
-            let bytes = wordcraft_engine::io::save_bytes_with(&name, &self.session.doc, password, &opts)?;
+            let bytes = match wordcraft_engine::io::save_bytes_with(&name, &self.session.doc, password, &opts) {
+                Ok(bytes) => bytes,
+                Err(error) => {
+                    (
+                        self.session.doc.settings.zoom,
+                        self.session.doc.core.last_modified_by,
+                        self.session.doc.core.created,
+                        self.session.doc.core.modified,
+                        self.session.doc.core.revision,
+                    ) = before_stamp;
+                    return Err(error);
+                }
+            };
             // A ticket left over from an earlier call isn't this save's.
             let saves = self.services.async_saves.clone();
             if let Some(saves) = &saves {
@@ -180,9 +207,9 @@ impl WordApp {
             }
             // An export is a copy, and so is a save in a format that doesn't keep everything (a
             // page image, plain text): the document itself still has unsaved changes.
-            // //// Neoffice — except a text file a hosting page opened and saves under its own name: the person chose text.
-            let text_in_place = id == "file.save" && self.is_text_saved_in_place(&name);
-            let marked_saved = matches!(id, "file.save" | "file.saveAs") && (keeps_everything(&name) || text_in_place);
+            // //// Neoffice — except a text file a hosting page opened and saves under its own name: the person chose text
+            // (`saved_whole`, host_guard.rs; upstream calls `keeps_everything(&name)` here).
+            let marked_saved = matches!(id, "file.save" | "file.saveAs") && self.saved_whole(id, &name);
             // Save As tells the host page the document is now this file, which it only is when the
             // save marks it saved. A Save under a name the page never sent (an untitled document,
             // an imported .doc saved as .docx) is a new file too, never an overwrite.
@@ -194,10 +221,16 @@ impl WordApp {
                 (None, None) => Ok(()),
             };
             if let Err(e) = delivered {
-                // //// Neoffice — a page that opens the documents also stores them (`host_saves`): a save, not a download.
-                let failed =
-                    if self.services.host_owns_documents { tl!("Couldn't save {name}: {error}") } else { tl!("Couldn't download {name}: {error}") };
-                let msg = i18n::fmt(failed, &[("name", &name), ("error", &e)]);
+                (
+                    self.session.doc.settings.zoom,
+                    self.session.doc.core.last_modified_by,
+                    self.session.doc.core.created,
+                    self.session.doc.core.modified,
+                    self.session.doc.core.revision,
+                ) = before_stamp;
+                // //// Neoffice — a page that opens the documents also stores them (`host_saves`): « Couldn't save », not « Couldn't
+                // download » (`delivery_failed_words`, host_guard.rs).
+                let msg = i18n::fmt(self.delivery_failed_words(), &[("name", &name), ("error", &e)]);
                 log::error!("download of {name} failed: {e}");
                 self.status(msg.clone());
                 return Err(msg);
@@ -273,6 +306,13 @@ impl WordApp {
             && v.get("path").and_then(Value::as_str).map(std::path::Path::new) == self.session.path.as_deref()
         {
             self.autosave_path = self.session.path.clone();
+        }
+        // A Markdown file edited in the formatted view was written out again, not kept as it was.
+        if let Ok(v) = &r
+            && matches!(id, "file.save" | "file.saveAs")
+            && v.get("rewritten").and_then(Value::as_bool) == Some(true)
+        {
+            self.status_long(tl!("Saved. Edits in the formatted view meant writing the Markdown out again, so its own layout wasn't kept."));
         }
         // A renamed file is the same file: AutoSave keeps covering it, and Recent drops the old name.
         if r.is_ok()
@@ -552,9 +592,8 @@ impl WordApp {
             "ui.backstage" => {
                 self.ui.backstage = p.get("value").and_then(Value::as_bool).unwrap_or(!self.ui.backstage);
                 if let Some(pg) = s("page") {
-                    // //// Neoffice — Home, New and Open are not there when the hosting page opens the documents.
-                    let hidden = self.host_owns_documents() && matches!(pg, "home" | "new" | "open");
-                    self.ui.backstage_page = if hidden { "info".into() } else { pg.into() };
+                    // //// Neoffice — Home, New and Open are not there when the hosting page opens the documents (`backstage_page_for`).
+                    self.ui.backstage_page = self.backstage_page_for(pg);
                 }
                 if let Some(pane) = s("pane") {
                     self.ui.options_pane = pane.into();
@@ -682,7 +721,7 @@ impl WordApp {
                     }
                 }
                 let size = self.ui.interface_size;
-                json!({"auto": size.is_auto(), "percent": size.drawn_percent(self.native_scale)})
+                json!({"auto": size.is_auto(), "percent": size.drawn_percent_within(self.native_scale, self.auto_scale_limit)})
             }
             "ui.animations" => {
                 // `system` (follow the system's animation setting), `on` or `off`; no value reads
@@ -706,6 +745,28 @@ impl WordApp {
                     }
                 }
                 json!({"statusCount": self.ui.status_count.code()})
+            }
+            "ui.scrollSpeed" => {
+                // `slow`, `normal` (the default) or `fast`: mouse-wheel scroll speed (#6146);
+                // no value reads it.
+                if let Some(v) = s("value") {
+                    match crate::scroll::ScrollSpeed::from_code(v) {
+                        Some(s) => self.ui.scroll_speed = s,
+                        None => return Some(Err(format!("unknown scroll speed {v:?}; use slow, normal or fast"))),
+                    }
+                }
+                json!({"scrollSpeed": self.ui.scroll_speed.code(), "factor": self.ui.scroll_speed.wheel_factor()})
+            }
+            "ui.touchpadScrollSpeed" => {
+                // `slow`, `normal` (the default) or `fast`: touchpad scroll speed on Wayland (#6146);
+                // no value reads it.
+                if let Some(v) = s("value") {
+                    match crate::scroll::ScrollSpeed::from_code(v) {
+                        Some(s) => self.ui.touchpad_scroll_speed = s,
+                        None => return Some(Err(format!("unknown touchpad scroll speed {v:?}; use slow, normal or fast"))),
+                    }
+                }
+                json!({"touchpadScrollSpeed": self.ui.touchpad_scroll_speed.code(), "factor": self.ui.touchpad_scroll_speed.touchpad_factor()})
             }
             "ui.language" => {
                 // `auto` (follow the system) or a language code; anything else is an error.
@@ -768,7 +829,7 @@ impl WordApp {
                 json!({"dir": dir})
             }
             // The built-in file browser (#576), for when the system's file dialog doesn't show up
-            // (desktop only): `purpose` is document (default), picture, recipients or save. A system
+            // (desktop only): `purpose` is document (default), picture, recipients, save or export. A system
             // dialog still waiting for an answer is given up as cancelled.
             #[cfg(not(target_arch = "wasm32"))]
             "ui.fileBrowser" => {
@@ -797,10 +858,8 @@ impl WordApp {
                 )));
             }
             "ui.discord" => {
-                // //// Neoffice — nothing to open when the hosting page hides the community links.
-                if self.community_links() {
-                    self.canvas.open_url = Some("https://discord.gg/artcraft".into());
-                }
+                // //// Neoffice — nothing to open when the hosting page hides the community links (`community_link`, host_guard.rs).
+                self.canvas.open_url = self.community_link("https://discord.gg/artcraft");
                 json!({})
             }
             "ui.caretAnimation" => {
@@ -834,15 +893,8 @@ impl WordApp {
                 json!({"startScreen": self.ui.start_screen})
             }
             // //// Neoffice — Nora assistant pane: `value` true or false shows or hides it; no value
-            // reads it. Also File › Options › Advanced › Assistant.
-            "ui.nora" => {
-                match p.get("value") {
-                    None => {}
-                    Some(Value::Bool(on)) => self.ui.nora_pane = *on,
-                    Some(_) => return Some(Err("`value` must be true or false".into())),
-                }
-                json!({"nora": self.ui.nora_pane})
-            }
+            // reads it. Also File › Options › Advanced › Assistant (`nora_pane::ui_nora`).
+            "ui.nora" => return Some(crate::nora_pane::ui_nora(self, p)),
             "ui.recentRemove" => {
                 // Backstage ▸ Home/Open ▸ Recent: take one document off the list (Word's context
                 // menu Remove). The path must be an entry that is on the list (#2716).
@@ -1164,6 +1216,8 @@ pub(crate) fn works_without_document(id: &str) -> bool {
             | "ui.recentClear"
             | "ui.displayServer"
             | "ui.statusCount"
+            | "ui.scrollSpeed"
+            | "ui.touchpadScrollSpeed"
             | "ui.checkForUpdates"
     ) || id.starts_with("help.")
 }

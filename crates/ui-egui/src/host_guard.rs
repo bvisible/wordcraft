@@ -157,6 +157,29 @@ impl WordApp {
         !self.services.hide_community_links
     }
 
+    /// `url`, the community's page `ui.discord` opens, unless the hosting page hides the community links.
+    pub(crate) fn community_link(&self, url: &str) -> Option<String> {
+        self.community_links().then(|| url.to_string())
+    }
+
+    /// A save in the browser (`id`, a file named `name`) leaves the document saved: upstream's `keeps_everything`, and a text file
+    /// a hosting page opened, saved under its own name (`file.save`): the person chose text.
+    pub(crate) fn saved_whole(&self, id: &str, name: &str) -> bool {
+        crate::state::keeps_everything(name) || (id == "file.save" && self.is_text_saved_in_place(name))
+    }
+
+    /// What the status line says when a save handed to the page or a download failed: a page that opens the documents also
+    /// stores them (`host_saves`), so its failure is a save's.
+    pub(crate) fn delivery_failed_words(&self) -> &'static str {
+        if self.services.host_owns_documents { tl!("Couldn't save {name}: {error}") } else { tl!("Couldn't download {name}: {error}") }
+    }
+
+    /// The File menu page `ui.backstage` shows for `page`: Info in place of Home, New and Open when the hosting page opens the
+    /// documents.
+    pub(crate) fn backstage_page_for(&self, page: &str) -> String {
+        if self.host_owns_documents() && matches!(page, "home" | "new" | "open") { "info".into() } else { page.into() }
+    }
+
     /// The hosting page opens the documents: no Home, New or Open, no other document or window
     /// ([`crate::Services::host_owns_documents`]).
     pub(crate) fn host_owns_documents(&self) -> bool {

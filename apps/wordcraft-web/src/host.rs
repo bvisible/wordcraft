@@ -251,10 +251,8 @@ fn bytes(data: &JsValue) -> Option<Vec<u8>> {
     let bytes = js_sys::Reflect::get(data, &JsValue::from_str("bytes")).ok()?;
     let length = if let Some(array) = bytes.dyn_ref::<js_sys::Uint8Array>() {
         array.length()
-    } else if let Some(buffer) = bytes.dyn_ref::<js_sys::ArrayBuffer>() {
-        buffer.byte_length()
     } else {
-        return None;
+        bytes.dyn_ref::<js_sys::ArrayBuffer>()?.byte_length()
     };
     if length > MAX_OPEN_BYTES {
         log::warn!("the page's file is {length} bytes, over the {} MiB limit: not opened", MAX_OPEN_BYTES >> 20);
