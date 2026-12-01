@@ -79,6 +79,11 @@ pub struct Services {
     /// names), where the platform lists them, so a paste that finds nothing it can use says what
     /// is there instead of "empty" (#833).
     pub clipboard_formats: Option<Box<dyn Fn() -> Vec<String>>>,
+    // //// Neoffice — web: the ribbon and menu Paste read the system clipboard the browser's way, asynchronously, when the
+    // host has no `clipboard_text` (crate::browser_clipboard). Upstream pastes the document's own copy there: text copied in
+    // another program never came in from the Paste button or the right-click menu (only Ctrl+V brought it).
+    /// Web: start reading the system clipboard for the ribbon and menu Paste; what was read arrives in the inbox given.
+    pub read_clipboard_async: Option<Box<dyn Fn(crate::browser_clipboard::ClipboardInbox)>>,
     /// Web: keep a font the user added (stored file name, original bytes) for the next visit
     /// (#582). Desktop fonts are stored by the font database itself, in the app's font folder.
     pub store_font: Option<Box<dyn Fn(&str, &[u8])>>,

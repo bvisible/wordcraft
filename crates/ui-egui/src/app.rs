@@ -164,6 +164,9 @@ impl WordApp {
             recipient_list_pending,
             // //// Neoffice — see `host_switch_allowed`.
             host_switch_allowed: false,
+            // //// Neoffice — see `browser_paste`.
+            browser_paste: None,
+            browser_paste_running: false,
             dialog_pick,
             focus_ribbon,
             control_click,
@@ -396,6 +399,8 @@ impl WordApp {
             }
         }
         zotero::poll(self, ctx);
+        // //// Neoffice — a ribbon or menu Paste whose read of the browser's clipboard has arrived.
+        crate::browser_clipboard::poll(self);
         read_aloud::poll(self, ctx);
         self.clear_stale_change_picture();
         let _ = self.poll_file_dialog();

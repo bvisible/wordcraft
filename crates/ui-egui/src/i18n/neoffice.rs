@@ -62,6 +62,10 @@ pub const FRENCH: &[(&str, &str)] = &[
         "{name} ne peut pas être chargé comme liste de destinataires : rien n'a été chargé.",
     ),
     ("This document is opened from the page that hosts the editor.", "Ce document est ouvert depuis la page qui héberge l'éditeur."),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Le navigateur n'a pas permis à l'éditeur de lire le presse-papiers. Collez avec Ctrl+V (⌘V sur Mac).",
+    ),
     ("There is nothing of Nora's to undo.", "Il n'y a aucune modification de Nora à annuler."),
     (
         "You changed the document after Nora did: use the editor's Undo instead.",

@@ -70,6 +70,10 @@ impl WordApp {
         // Ctrl+V's paste event carries it (#584), and its HTML and RTF, which egui's paste event
         // doesn't carry (#687).
         let mut params = params;
+        // //// Neoffice — in the browser, the system clipboard is read first, asynchronously (crate::browser_clipboard).
+        if let Some(r) = crate::browser_clipboard::start(self, id, &params) {
+            return r;
+        }
         if let Some(r) = system_clipboard::fill(self, id, &mut params) {
             return r;
         }

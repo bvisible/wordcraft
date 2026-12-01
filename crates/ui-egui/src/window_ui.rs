@@ -181,6 +181,9 @@ impl WordApp {
             // //// Neoffice — the Nora pane's conversation and the hosting page's file in flight: the app's, not a window's.
             nora: _,
             host_switch_allowed: _,
+            // //// Neoffice — a Paste waiting for the browser's read of the clipboard: the app's (crate::browser_clipboard).
+            browser_paste: _,
+            browser_paste_running: _,
             // The current command's origin, set and cleared around it.
             ime_origin: _,
             styled: _,

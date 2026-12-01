@@ -29,6 +29,8 @@ pub mod autoscroll;
 pub mod backstage;
 // //// Neoffice — our builds show our product's name (NEOFFICE_PRODUCT_NAME), upstream's otherwise (see brand.rs).
 pub mod brand;
+// //// Neoffice — the browser's read of the system clipboard for the ribbon and menu Paste.
+pub mod browser_clipboard;
 pub mod canvas;
 pub mod caret_glide;
 pub mod chrome;
@@ -669,6 +671,10 @@ pub struct WordApp {
     // //// Neoffice — set while the page that hosts the editor hands it a file, so that the guard of
     // [`Services::host_owns_documents`] lets that one open through (`drain_inbox`).
     host_switch_allowed: bool,
+    // //// Neoffice — a ribbon or menu Paste waiting for the browser's read of the clipboard, and set while it runs once the
+    // read has arrived (crate::browser_clipboard).
+    browser_paste: Option<browser_clipboard::Pending>,
+    browser_paste_running: bool,
     /// The font database's [`generation`](wordcraft_fonts::FontDb::generation) last seen: when
     /// fonts are added or removed (by any route) the font lists and the layout are refreshed.
     font_generation: u64,
