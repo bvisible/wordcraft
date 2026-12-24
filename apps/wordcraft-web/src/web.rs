@@ -185,7 +185,6 @@ pub fn start() {
                     }
                     // The host's name for the user signs this visit's work, but isn't stored as the
                     // browser's own preference, which a visit outside the host would restore.
-                    let mut author = None;
                     // //// Neoffice — the name and initials stored on an earlier visit, perhaps someone else's on a shared browser, do
                     // not sign a hosted visit (the hosting page's `?author=` does, else the default); they stay what the browser stores.
                     if app_bridge.is_some() {
@@ -195,10 +194,12 @@ pub fn start() {
                         if let Some(name) = query_param("author") {
                             crate::host::Bridge::set_author(&mut app, &name);
                         }
-                        author = crate::prefs::HostAuthor::new(&app.session.author, &own);
+                        // //// Neoffice — the app keeps the browser's own name as it writes its preferences (`Services::stored_author`).
+                        app.services.stored_author = crate::prefs::HostAuthor::new(&app.session.author, &own)
+                            .map(|rule| Box::new(move |signs: &str| rule.stored_author(Some(signs)).map(str::to_owned)) as Box<_>);
                     }
                     // //// Neoffice — the shell settles the hosting page's late answers (`host_saves`).
-                    Ok(Box::new(WebShell { app, sender, messages, settings, author, host_saves }))
+                    Ok(Box::new(WebShell { app, sender, messages, settings, host_saves }))
                 }),
             )
             .await;
@@ -250,8 +251,6 @@ struct WebShell {
     sender: IntakeSender,
     messages: Rc<RefCell<Vec<String>>>,
     settings: SharedSettings<Prefs>,
-    /// Set when a host page named the user: its name is not kept in the stored preferences.
-    author: Option<crate::prefs::HostAuthor>,
     // //// Neoffice — the saves handed to the hosting page (`?host=parent`), when a page hosts the editor.
     host_saves: Option<wordcraft_ui_egui::host_saves::HostSaves>,
 }
@@ -274,9 +273,6 @@ impl eframe::App for WebShell {
         // and Open are not offered when a page hosts the editor).
         if self.host_saves.is_some() {
             self.app.ui.recent.clear();
-        }
-        if let Some(author) = &self.author {
-            author.keep_own_author(&self.settings);
         }
         self.settings.lock().tick(web_time::Instant::now());
     }

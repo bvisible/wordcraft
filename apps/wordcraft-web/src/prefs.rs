@@ -46,49 +46,21 @@ impl HostAuthor {
     pub fn stored_author(&self, stored: Option<&str>) -> Option<&str> {
         (stored == Some(self.host.as_str())).then_some(self.own.as_str())
     }
-
-    /// Puts the user's own name back into the store where the app wrote the host's.
-    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-    pub fn keep_own_author(&self, settings: &SharedSettings<Prefs>) {
-        let mut store = settings.lock();
-        if let Some(own) = self.stored_author(store.get().author.as_deref()).map(str::to_string) {
-            store.update(|prefs| prefs.author = Some(own));
-        }
-    }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
-    use std::time::Duration;
-
-    use craft::settings::testing::MemoryFiles;
-    use craft::settings::{Location, OpenOptions, SettingsStore};
-
     use super::*;
 
-    fn store() -> SharedSettings<Prefs> {
-        let options: OpenOptions<Prefs> =
-            OpenOptions::new(Location::Dir("wordcraft".into())).files(Arc::new(MemoryFiles::new())).debounce(Duration::ZERO);
-        let (store, _report) = SettingsStore::<Prefs>::open_with(options);
-        SharedSettings::new(store)
-    }
-
+    // //// Neoffice — the rule alone: the app applies it as it writes its preferences (`Services::stored_author`), which
+    // wordcraft-ui-egui's `a_hosted_visit_keeps_the_browser_s_own_name_and_rests` tests with a store.
     /// A host page's name for the user signs the visit but isn't stored; a name the user then
     /// chooses is.
     #[test]
     fn host_author_is_not_stored() {
-        let settings = store();
-        settings.lock().update(|p| p.author = Some("Grace Hopper".into()));
         let rule = HostAuthor::new("rob", "Grace Hopper").unwrap();
-        // The app writes the session's author, the host's name, into the store.
-        settings.lock().update(|p| p.author = Some("rob".into()));
-        rule.keep_own_author(&settings);
-        assert_eq!(settings.lock().get().author.as_deref(), Some("Grace Hopper"));
-        // The user chooses a name of their own.
-        settings.lock().update(|p| p.author = Some("Rob Hones".into()));
-        rule.keep_own_author(&settings);
-        assert_eq!(settings.lock().get().author.as_deref(), Some("Rob Hones"));
+        assert_eq!(rule.stored_author(Some("rob")), Some("Grace Hopper"));
+        assert_eq!(rule.stored_author(Some("Rob Hones")), None);
         assert!(HostAuthor::new("same", "same").is_none());
     }
 }

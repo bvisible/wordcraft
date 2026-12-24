@@ -125,6 +125,28 @@ fn a_setting_changed_by_command_survives_a_restart() {
     assert!(a.ui.alignment_guides, "a rejected value keeps the setting");
 }
 
+// //// Neoffice — a visit in a hosting page (`Services::stored_author`).
+/// The hosting page's name for the person signs the visit, the browser's own stays stored, and the store then has nothing left to
+/// save: each save asks for a frame, so a store that never agrees with the app keeps the editor drawing. A name the person
+/// chooses is stored.
+#[test]
+fn a_hosted_visit_keeps_the_browser_s_own_name_and_rests() {
+    let dir = store_dir("hosted");
+    let settings = open_now(&dir);
+    let mut a = app().with_settings(settings.clone());
+    a.services.stored_author = Some(Box::new(|signs| (signs == "Host").then(|| "Own".to_string())));
+    a.session.author = "Host".into();
+    let ctx = egui::Context::default();
+    a.save_prefs_step(&ctx);
+    assert_eq!(settings.lock().get().author.as_deref(), Some("Own"));
+    settings.lock().set(a.prefs());
+    assert!(matches!(settings.lock().tick(craft::ui::runtime::motion::now()).status, craft::settings::SaveStatus::Idle), "nothing left to save");
+    a.session.author = "Chosen".into();
+    a.save_prefs_step(&ctx);
+    assert_eq!(settings.lock().get().author.as_deref(), Some("Chosen"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// #4368: a saved empty user name stays empty; one of only spaces keeps the default.
 #[test]
 fn a_blank_user_name_survives_a_restart() {

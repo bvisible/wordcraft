@@ -28,10 +28,12 @@
 	Accessibility findings	Constats d'accessibilité
 	Add a reply	Ajouter une réponse
 	Add a rule (⌥-click: a group)	Ajouter une règle (⌥-clic : un groupe)
+	Add Note	Ajouter une note
 	Add Open Files	Ajouter les fichiers ouverts
 	Add the files to load	Ajoutez les fichiers à charger
 	Address part	Élément d'adresse
 	Address parts	Éléments d'adresse
+	Adjust right indent for document grid	Ajuster le retrait droit à la grille du document
 	Adjust spaces when pasting after punctuation	Ajuster les espaces lors du collage après une ponctuation
 	After	Après
 	After text	Après le texte
@@ -42,6 +44,7 @@
 	all	toutes les
 	All Classes	Toutes les classes
 	All Scripts	Tous les systèmes d'écriture
+	Alphabetic Presentation Forms	Formes de présentation alphabétiques
 	An export is still in progress. Try again when it finishes.	Une exportation est encore en cours. Réessayez lorsqu'elle sera terminée.
 	An opening brace needs a closing brace	Une accolade ouvrante exige une accolade fermante
 	An opening bracket needs a closing bracket	Un crochet ouvrant exige un crochet fermant
@@ -60,7 +63,10 @@
 	artboard, canvas	plan de travail, zone de dessin
 	Assign to Selected	Affecter à la sélection
 	At	De
+	Auto orientation	Orientation automatique
 	Auto-Collapse Iconic Panels	Réduire automatiquement les panneaux iconiques
+	Automatic space after	Espace après automatique
+	Automatic space before	Espace avant automatique
 	Automatically as you type	Automatiquement pendant la frappe
 	Back	Retour
 	Back-references (\\1) work in Replace with, not in Find what	Les références arrières (\\1) fonctionnent dans Remplacer par, pas dans Rechercher
@@ -71,13 +77,20 @@
 	Before	Avant
 	Before text	Avant le texte
 	Blackletter	Gothique
+	Block Elements	Éléments de bloc
+	Booklet (left binding)	Livret (reliure à gauche)
+	Booklet (right binding)	Livret (reliure à droite)
 	Booklets: duplex on the short edge. Blank pages are added at the end.	Livrets : recto verso sur le petit côté. Des pages vierges sont ajoutées à la fin.
+	Bookmark text	Texte du signet
 	Bookmark:	Signet :
 	Bottom edge	Bord inférieur
 	Bottom left	En bas à gauche
 	Bottom left corner	Coin inférieur gauche
 	Bottom right	En bas à droite
 	Bottom right corner	Coin inférieur droit
+	Box Drawing	Filets
+	Braille Patterns	Motifs braille
+	Break Latin words at line end	Couper les mots latins en fin de ligne
 	Built-in sets cannot be changed	Les jeux intégrés ne peuvent pas être modifiés
 	Bullet character	Caractère de puce
 	By	De
@@ -96,6 +109,7 @@
 	Change to Level {n}	Passer au niveau {n}
 	Change view	Modifier l'affichage
 	Changed	Modifiés
+	Character border	Bordure de caractère
 	character read as the key that types it on a French keyboard	caractère lu comme la touche qui le saisit sur un clavier français
 	Characters per line	Caractères par ligne
 	Chart data	Données du graphique
@@ -113,6 +127,7 @@
 	Choose Color…	Choisir une couleur…
 	Choose date	Choisir une date
 	Choose item	Choisir un élément
+	Circle above	Cercle au-dessus
 	Citation Provider	Fournisseur de citations
 	Clear Highlighting	Effacer le surlignage
 	Clear search	Effacer la recherche
@@ -129,6 +144,7 @@
 	Collapse all pages	Réduire toutes les pages
 	Collapse Class and Tag List	Réduire la liste des classes et des étiquettes
 	Collapse column to icons	Réduire la colonne aux icônes
+	Collapse the Ribbon	Réduire le ruban
 	Collapse to Icons	Réduire aux icônes
 	Collapse {row}	Réduire {row}
 	Color Models	Modèles de couleurs
@@ -136,9 +152,19 @@
 	Color Picker (Foreground Color)	Sélecteur de couleurs (couleur de premier plan)
 	color, colour	couleur, colour
 	Column divider	Séparateur de colonne
+	Combining Diacritical Marks	Marques diacritiques combinantes
+	Comma above	Virgule au-dessus
 	Comment edits paused. Reopen the comment with the draft.	Modifications du commentaire suspendues. Rouvrez le commentaire avec le brouillon.
 	Comment on: {text}	Commentaire sur : {text}
+	Comments from the document properties	Commentaires des propriétés du document
 	Completed	Terminée
+	Complex script	Script complexe
+	Complex-script bold	Gras du script complexe
+	Complex-script font	Police de script complexe
+	Complex-script italic	Italique du script complexe
+	Complex-script language	Langue du script complexe
+	Complex-script size	Taille du script complexe
+	Compress punctuation at line start	Compresser la ponctuation en début de ligne
 	Confirm	Confirmer
 	Conflicts	Conflits
 	Connection sites	Points de connexion
@@ -146,6 +172,7 @@
 	Context Menu	Menu contextuel
 	Context:	Contexte :
 	Contextual	Contextuel
+	Contextual Tabs	Onglets contextuels
 	Continue in Background	Continuer en arrière-plan
 	Control	Contrôle
 	Convert Indents to Spaces	Convertir les retraits en espaces
@@ -171,6 +198,7 @@
 	Crop edge, top	Bord de rognage, en haut
 	Crop frame	Cadre de rognage
 	Cross-reference text:	Texte du renvoi :
+	Currency Symbols	Symboles monétaires
 	current	actuelle
 	Current shortcuts	Raccourcis actuels
 	Current shortcuts:	Raccourcis actuels :
@@ -178,6 +206,7 @@
 	Currently assigned to:	Actuellement affecté à :
 	Custom Properties	Propriétés personnalisées
 	Damaged file	Fichier endommagé
+	Dash Dot	Tiret-point
 	Dash type	Type de tiret
 	Decibels	Décibels
 	Decimal Tab	Taquet décimal
@@ -206,6 +235,7 @@
 	Display server:	Serveur d'affichage :
 	Document Dimensions	Dimensions du document
 	Document Fonts	Polices du document
+	Document Preferences	Préférences du document
 	Document preview	Aperçu du document
 	Document Profile	Profil du document
 	Document Setup	Configuration du document
@@ -214,6 +244,8 @@
 	Don't Replace	Ne pas remplacer
 	Don't show again	Ne plus afficher
 	Don't show this again	Ne plus afficher ce message
+	Dot above	Point au-dessus
+	Dot below	Point en dessous
 	Download the font. If it comes as a .zip file, unpack it.	Téléchargez la police. Si elle est fournie sous forme de fichier .zip, décompressez-le.
 	Downloading {name}	Téléchargement de {name}
 	Drag its edge to resize it.	Faites glisser son bord pour la redimensionner.
@@ -223,14 +255,22 @@
 	E-mail Address	Adresse de messagerie
 	E-mail address:	Adresse de messagerie :
 	East Asian	Asie orientale
+	East Asian font	Police asiatique
+	East Asian language	Langue asiatique
+	East Asian theme font	Police de thème asiatique
+	East Asian typography	Typographie asiatique
 	Edit Hyperlink	Modifier le lien hypertexte
 	Efficiency	Efficacité
 	Embedded file	Fichier intégré
+	Emoji and Pictographs	Émoji et pictogrammes
 	Emphasis Mark	Marque d'accentuation
+	Emphasis mark	Marque d'accentuation
 	Empty	Vide
 	empty shortcut	raccourci vide
+	Enclosed Alphanumerics	Alphanumériques cerclés
 	End	Fin
 	Endnote Mark	Marque de note de fin
+	Entire caption	Légende entière
 	Equation frame	Cadre de l'équation
 	Equation options	Options de l'équation
 	Escape	Échap
@@ -261,11 +301,15 @@
 	Find options	Options de recherche
 	Find text	Rechercher du texte
 	Find whole words only	Rechercher les mots entiers uniquement
+	First capital	Première majuscule
+	First line (characters)	Première ligne (caractères)
 	First Line Indent	Retrait de première ligne
 	Fit Screen	Ajuster à l'écran
 	Fixed Keys	Touches fixes
 	Fixed Ratio	Proportions fixes
 	Fixed Size	Taille fixe
+	Flat OpenDocument Text	Texte OpenDocument plat
+	Flat OpenDocument Text (*.fodt)	Texte OpenDocument plat (*.fodt)
 	Folder unavailable	Dossier indisponible
 	Font information is loading.	Les informations sur la police se chargent.
 	Font Preview Size	Taille de l'aperçu des polices
@@ -277,22 +321,29 @@
 	Frames	Images
 	Frames and effects	Cadres et effets
 	Frames/Second	Images/seconde
+	General Punctuation	Ponctuation générale
+	Geometric Shapes	Formes géométriques
 	Get the Missing Fonts	Obtenir les polices manquantes
 	Get the Missing Fonts…	Obtenir les polices manquantes…
 	Give this command the shortcut you pressed	Attribuer à cette commande le raccourci que vous avez saisi
 	Go to Conflict	Aller au conflit
 	gray, grey	gris, grey
 	grayscale, greyscale	niveaux de gris, greyscale
+	Greek and Coptic	Grec et copte
+	Greek Extended	Grec étendu
 	Grid View	Affichage en grille
 	Gujarati	Goujarati
 	Gutter	Marge de reliure
 	Ha	ha
+	Halfwidth and Fullwidth Forms	Formes demi-chasse et pleine chasse
 	Handwritten	Manuscrite
 	Hanging	Suspendu
+	Hanging punctuation	Ponctuation suspendue
 	Hardness:	Dureté :
 	Header Margin	Marge d'en-tête
 	Heavy	Très gras
 	Hex color	Couleur hexadécimale
+	Hidden in web view	Masqué dans l'affichage Web
 	Hidden text is not shown unless you display it.	Le texte masqué n'est pas affiché, sauf si vous l'affichez.
 	Hide bar	Masquer la barre
 	Hide Font Classes	Masquer les classes de police
@@ -300,6 +351,7 @@
 	Hide styles	Masquer les styles
 	Highlight All	Tout surligner
 	Highlight click	Surligner le clic
+	Highlight Colors	Couleurs de surlignage
 	Highlighter off	Surligneur désactivé
 	Highlighter off: {error}	Surligneur désactivé : {error}
 	Historical	Historique
@@ -310,6 +362,8 @@
 	Horizontal guide	Repère horizontal
 	Horizontal ruler	Règle horizontale
 	Horizontal scroll bar	Barre de défilement horizontale
+	How many characters the document holds	Nombre de caractères du document
+	How many times the document has been saved	Nombre d'enregistrements du document
 	Hunspell .aff and .dic files here (pl_PL, pt_BR, it_IT, hr_HR, tr_TR) are used before the system's.\nAn installed Language pack is used after this folder.	Les fichiers Hunspell .aff et .dic de ce dossier (pl_PL, pt_BR, it_IT, hr_HR, tr_TR) sont utilisés avant ceux du système.\nUn pack de langue installé est utilisé après ce dossier.
 	Hyphens	Traits d'union
 	If you have the font file, add it with Add Font… at the end of this list.	Si vous avez le fichier de la police, ajoutez-le avec Ajouter une police… à la fin de cette liste.
@@ -327,40 +381,56 @@
 	Is set	Est défini
 	Item Color	Couleur de l'élément
 	Its licence limits who may use it: read the terms first.	Sa licence limite les personnes autorisées à l'utiliser : lisez d'abord les conditions.
+	Journal article	Article de revue
 	Just now	À l'instant
 	Justify low	Justification basse
 	Keep Both	Conserver les deux
+	Kerning for fonts	Crénage
 	key sequences are not supported	les séquences de touches ne sont pas prises en charge
 	Keyboard	Clavier
 	Keyboard Shortcuts (JSON)	Raccourcis clavier (JSON)
 	Keyboard: US	Clavier : US
 	Keyboard: US (macOS)	Clavier : US (macOS)
 	Keys	Touches
+	Keywords from the document properties	Mots-clés des propriétés du document
+	Kinsoku line breaking	Coupure de ligne kinsoku
 	Language data	Données de langue
 	Language Packs	Packs de langues
 	Language packs aren't offered by the page that hosts this editor.	Les packs de langues ne sont pas proposés par la page qui héberge cet éditeur.
 	Languages	Langues
 	Larger Thumbnails	Miniatures plus grandes
 	Lasso selection	Sélection au lasso
+	Last Modified	Dernière modification
 	Last Opened	Dernière ouverture
+	Latin Extended Additional	Latin étendu additionnel
+	Latin Extended-A	Latin étendu A
+	Latin Extended-B	Latin étendu B
 	Layer Count	Nombre de calques
 	Layout & Properties	Disposition et propriétés
 	Leave both fields empty to remove the password.	Laissez les deux champs vides pour supprimer le mot de passe.
 	Left edge	Bord gauche
 	Left Indent	Retrait gauche
+	Left indent (characters)	Retrait gauche (caractères)
 	Left Tab	Taquet gauche
 	Legal - Half	Legal - moitié
 	Let AI agents use this window	Autoriser les agents IA à utiliser cette fenêtre
 	Letter - Half	Letter - moitié
+	Letterlike Symbols	Symboles de type lettre
 	License	Licence
 	Licenses	Licences
 	Lines per page	Lignes par page
 	Lines/Centimetre	Lignes/centimètre
 	Lines/Inch	Lignes/pouce
 	Lining	Alignés
+	Link Text Box	Lier une zone de texte
+	Linked style	Style lié
 	Linux display server	Serveur d'affichage Linux
+	List item level	Niveau d'élément de liste
 	Loading fonts…	Chargement des polices…
 	Lock {row}	Verrouiller {row}
+	Long Dash	Tiret long
+	Long Dash Dot	Tiret long-point
+	Long Dash Dot Dot	Tiret long-point-point
 	Long edge	Bord long
 	Looking for files…	Recherche de fichiers…
 	Manage presets	Gérer les préréglages
@@ -370,12 +440,19 @@
 	Match	Respecter
 	Match Case	Respecter la casse
 	Matched without change	Reconnu sans modification
+	Mathematical Alphanumeric Symbols	Symboles alphanumériques mathématiques
+	Mathematical Operators	Opérateurs mathématiques
 	Maximize Frame	Agrandir le cadre
 	Measurement Scale	Échelle de mesure
 	Menu bar	Barre de menus
+	Merge fields:	Champs de fusion :
+	Merge to New Document	Fusionner vers un nouveau document
+	Merge to Printer	Fusionner vers l'imprimante
 	Metres	Mètres
 	Millimetres	Millimètres
 	Milliseconds	Millisecondes
+	Miscellaneous Symbols	Symboles divers
+	Miscellaneous Technical	Symboles techniques divers
 	Missing fonts	Polices manquantes
 	Missing Fonts	Polices manquantes
 	Mixed	Mixte
@@ -418,6 +495,7 @@
 	No presets of this type.	Aucun préréglage de ce type.
 	No printers match.	Aucune imprimante ne correspond.
 	No properties	Aucune propriété
+	No Scaling	Sans mise à l'échelle
 	No sheets	Aucune feuille
 	No similar fonts: the current font doesn't say what it looks like.	Aucune police similaire : la police actuelle ne dit pas à quoi elle ressemble.
 	none	aucune des
@@ -433,6 +511,7 @@
 	Not set: the system's choice	Non défini : choix du système
 	Nothing before the repeat (*, +, ? or a count)	Rien avant la répétition (*, +, ? ou un nombre)
 	Nothing uses this key	Aucune commande n'utilise cette touche
+	Number Forms	Formes numériques
 	Number of columns	Nombre de colonnes
 	Number of Pages	Nombre de pages
 	Number of rows	Nombre de lignes
@@ -445,6 +524,7 @@
 	On X11, the touchpad follows the mouse wheel speed.	Sous X11, le pavé tactile suit la vitesse de la molette.
 	On: words pasted right after . ! or ? get the missing space in front of them. Turn it off to paste code, addresses or data exactly as copied.	Activé : les mots collés juste après . ! ou ? reçoivent l'espace manquant devant eux. Désactivez-le pour coller du code, des adresses ou des données exactement tels qu'ils ont été copiés.
 	only a command of the other kind fits (tool or menu command)	seule une commande de l'autre type correspond (outil ou commande de menu)
+	Only label and number	Uniquement l'étiquette et le numéro
 	Only you can change these settings: a click or key an automation client sends doesn't count.	Vous seul pouvez modifier ces réglages : un clic ou une touche envoyé par un client d'automatisation ne compte pas.
 	opacity, transparency	opacité, transparence
 	Open Anyway	Ouvrir quand même
@@ -452,6 +532,8 @@
 	Open With shows your system's list of apps to choose from. Save As saves a copy.	Ouvrir avec affiche la liste des applications du système. Enregistrer sous enregistre une copie.
 	Open With…	Ouvrir avec…
 	Open, and Save As for a document you have not saved yet, start in this folder.	Ouvrir, et Enregistrer sous pour un document pas encore enregistré, commencent dans ce dossier.
+	OpenDocument Text Template	Modèle de texte OpenDocument
+	OpenDocument Text Template (*.ott)	Modèle de texte OpenDocument (*.ott)
 	Opening embedded files isn't available on this system yet. Save a copy instead.	L'ouverture des fichiers intégrés n'est pas encore disponible sur ce système. Enregistrez plutôt une copie.
 	Opening embedded files isn't available on this system yet. You can save a copy.	L'ouverture des fichiers intégrés n'est pas encore disponible sur ce système. Vous pouvez enregistrer une copie.
 	Or install it for every app: copy the font files to the .local/share/fonts folder in your home folder, then restart WordCraft.	Ou installez-la pour toutes les applications : copiez les fichiers de police dans le dossier .local/share/fonts de votre dossier personnel, puis redémarrez WordCraft.
@@ -461,6 +543,7 @@
 	Out of gamut for printing: click for the nearest printable color	Hors gamme pour l'impression : cliquez pour la couleur imprimable la plus proche
 	Outline edges	Contour des bords
 	Own name and code	Nom et code de la langue
+	Page number	Numéro de page
 	Page text	Texte de la page
 	Pages per sheet	Pages par feuille
 	Pane options	Options du volet
@@ -475,6 +558,8 @@
 	Pasteboard	Zone hors page
 	Per Inch	Par pouce
 	Permissions password	Mot de passe des autorisations
+	Personal templates	Modèles personnels
+	Phonetic Extensions	Extensions phonétiques
 	Pick a date	Choisir une date
 	Pick a template on the desktop app	Choisissez un modèle dans l'application de bureau
 	Pick an annotation tool, or type above.	Choisissez un outil d'annotation ou saisissez du texte ci-dessus.
@@ -485,6 +570,7 @@
 	Picture border	Bordure de l'image
 	Picture part	Partie de l'image
 	Picture source	Source de l'image
+	Picture transparency	Transparence de l'image
 	Pin bar position	Épingler la position de la barre
 	Pin Folder…	Épingler le dossier…
 	Pin the folders you open often.	Épinglez les dossiers que vous ouvrez souvent.
@@ -492,6 +578,7 @@
 	Pinned Folders	Dossiers épinglés
 	Pixels/Centimetre	Pixels/centimètre
 	Pixels/Inch	Pixels/pouce
+	Plain Text	Texte brut
 	Post	Publier
 	Preferences can't be saved	Les préférences ne peuvent pas être enregistrées
 	Preferences saved	Préférences enregistrées
@@ -510,9 +597,11 @@
 	Previous Screen	Écran précédent
 	Previous sheet	Feuille précédente
 	Print in grayscale	Imprimer en niveaux de gris
+	Print page settings	Paramètres de la page Imprimer
 	Print Settings…	Paramètres d'impression…
 	Printer Properties…	Propriétés de l'imprimante…
 	Printing cancelled. Nothing was sent to the printer.	Impression annulée. Rien n'a été envoyé à l'imprimante.
+	Private Use Area	Zone d'usage privé
 	Properties…	Propriétés…
 	Provider	Fournisseur
 	Put the caret in a table first.	Placez d'abord le curseur dans un tableau.
@@ -529,10 +618,12 @@
 	Record a key	Enregistrer une touche
 	Recording	Enregistrement
 	Records	Enregistrements
+	Recover documents	Récupérer les documents
 	Recover Unsaved Work	Récupérer les travaux non enregistrés
 	Redefine style by current selection	Redéfinir le style d'après la sélection actuelle
 	Reference point	Point de référence
 	reflect, flip	refléter, retourner
+	Refreshes generated caption lists for Figures, Tables, and Equations, plus the Bibliography, Index, and Table of Authorities. Heading-based Tables of Contents are updated separately.	Actualise les listes de légendes générées pour les figures, les tableaux et les équations, ainsi que la bibliographie, l'index et la table des autorités. Les tables des matières basées sur les titres sont mises à jour séparément.
 	Reject All Changes and Stop Tracking	Refuser toutes les modifications et arrêter le suivi
 	Reject and Move to Next	Refuser et passer au suivant
 	rejected	refusé
@@ -557,10 +648,12 @@
 	Replace it with this document, or cancel and use Save As to keep both.	Remplacez-le par ce document, ou annulez et utilisez Enregistrer sous pour conserver les deux.
 	Replace With	Remplacer par
 	Replace…	Remplacer…
+	Report a problem	Signaler un problème
 	reserved by the system	réservé par le système
 	Reset All	Tout réinitialiser
 	Reset bar position	Rétablir la position de la barre
 	Reset Columns	Réinitialiser les colonnes
+	Reset Interface Size	Rétablir la taille de l'interface
 	Reset Section	Réinitialiser la section
 	Reset to default	Rétablir la valeur par défaut
 	Reset View	Rétablir la vue
@@ -571,12 +664,16 @@
 	Restore Frame	Restaurer le cadre
 	Revert Set	Rétablir le jeu
 	Ribbon menu	Menu du ruban
+	Rich Text Format	Format RTF
 	Right edge	Bord droit
 	Right Indent	Retrait droit
+	Right indent (characters)	Retrait droit (caractères)
 	Right Tab	Taquet droit
+	Right-to-left text	Texte de droite à gauche
 	rotate, turn, spin	pivoter, tourner, faire tourner
 	Rotation Angle	Angle de rotation
 	Rotation compass	Boussole de rotation
+	Round Dot	Point rond
 	Row height is	La hauteur de ligne est
 	Ruler origin	Origine de la règle
 	Ruler units	Unités de la règle
@@ -584,6 +681,7 @@
 	Sample color from the screen	Prélever une couleur à l'écran
 	Sample Text	Texte d'exemple
 	Sans Serif	Sans empattement
+	Saturation and recolor	Saturation et recoloration
 	Save as New Preset…	Enregistrer comme nouveau préréglage…
 	Save as ODT to keep the radio groups editable.	Enregistrez en ODT pour conserver les groupes de boutons d'option modifiables.
 	Saved {path}	Enregistré : {path}
@@ -658,17 +756,26 @@
 	Show {row}	Afficher {row}
 	Shown as {fonts} · {publisher}	Affichée comme {fonts} · {publisher}
 	Similar fonts	Polices similaires
+	Simple Frame	Cadre simple
 	Skip Tour	Passer la visite
 	Skipped	Ignoré
 	Slab Serif	Empattements rectangulaires
 	Slider	Curseur
 	Smaller Thumbnails	Miniatures plus petites
+	Snap to grid	Aligner sur la grille
+	Soft Edge	Bords adoucis
 	Solid line	Ligne continue
 	Some preferences were reset	Certaines préférences ont été réinitialisées
 	Sort By Name	Trier par nom
+	Space after (lines)	Espace après (lignes)
+	Space before (lines)	Espace avant (lignes)
+	Space between East Asian and Latin text	Espace entre le texte asiatique et le texte latin
+	Space between East Asian text and numbers	Espace entre le texte asiatique et les nombres
 	Spacing after	Espacement après
 	Spacing before	Espacement avant
+	Spacing Modifier Letters	Lettres modificatives
 	Specify height	Spécifier la hauteur
+	Square Dot	Point carré
 	Standard colors	Couleurs standard
 	Start	Point de départ
 	Status bar	Barre d'état
@@ -682,16 +789,26 @@
 	Style Options…	Options de style…
 	Style Sets	Jeux de styles
 	Styles Pane Position	Position du volet Styles
+	Subject from the document properties	Objet des propriétés du document
 	Subject:	Objet :
 	Success	Réussi
 	Summarize…	Résumer…
+	Superscripts and Subscripts	Exposants et indices
+	Supplemental Arrows	Flèches supplémentaires
+	Supplemental Mathematical Operators	Opérateurs mathématiques supplémentaires
 	Swaps height and width	Permute la hauteur et la largeur
 	Swatch library	Bibliothèque de nuanciers
 	swatch, palette	nuancier, palette
+	Symbol font	Police de symboles
+	Symbol pages	Pages de symboles
 	Symbol…	Symbole…
+	System Dash	Tiret système
+	System Dash Dot	Tiret système-point
+	System Dash Dot Dot	Tiret système-point-point
 	Table direction	Sens du tableau
 	Table gridlines	Quadrillage du tableau
 	Table Row Border	Bordure de ligne de tableau
+	Table style preview	Aperçu du style de tableau
 	Table styles are edited from Table Design.	Les styles de tableau se modifient depuis Création de tableau.
 	Take It	Prendre ce raccourci
 	taken by a later entry	repris par une entrée ultérieure
@@ -700,9 +817,12 @@
 	Tell me when a document's missing fonts can be downloaded	Me prévenir lorsque les polices manquantes d'un document peuvent être téléchargées
 	Telugu	Télougou
 	Template	Modèle
+	Text alignment	Alignement du texte
 	Text box frame	Cadre de zone de texte
 	Text cursor	Curseur de texte
 	Text direction	Sens du texte
+	Text effects	Effets de texte
+	Text Highlight Color is not available here	La couleur de surlignage du texte n'est pas disponible ici
 	Text in a missing font is shown in another font, so it may not look as it was written. The downloads are free of charge.	Le texte écrit dans une police manquante s'affiche dans une autre police : il peut ne pas ressembler à ce qui a été écrit. Les téléchargements sont gratuits.
 	Text wrapping	Habillage du texte
 	text, type	texte, saisie
@@ -740,6 +860,7 @@
 	There are too many sets	Il y a trop de jeux
 	These settings aren't available yet.	Ces réglages ne sont pas encore disponibles.
 	These settings can't be applied yet.	Ces réglages ne peuvent pas encore être appliqués.
+	Thick Frame	Cadre épais
 	This command is unknown	Cette commande est inconnue
 	This comment is resolved. Reopen it to save the draft.	Ce commentaire est résolu. Rouvrez-le pour enregistrer le brouillon.
 	This document has content Markdown can't hold. Changing the text here removes it; one Undo afterwards brings it back.	Ce document contient des éléments que le Markdown ne peut pas conserver. Modifier le texte ici les supprime ; une annulation ensuite les rétablit.
@@ -757,6 +878,7 @@
 	Thumbnail size	Taille des miniatures
 	Times	Fois
 	Timing	Chronométrage
+	Title case	Initiales majuscules
 	Too many shortcuts are assigned	Trop de raccourcis sont affectés
 	Toolbar	Barre d'outils
 	Top edge	Bord supérieur
@@ -775,9 +897,11 @@
 	Unit	Unité
 	unite, combine	unir, combiner
 	Unknown author	Auteur inconnu
+	Unlink Citations	Dissocier les citations
 	Unpin	Désépingler
 	Unrated	Non évalué
 	Unreadable	Illisible
+	Update automatically	Mettre à jour automatiquement
 	Update Generated Lists	Mettre à jour les listes générées
 	Updates are off in this window: WordCraft was started with another program's AppImage settings. Start WordCraft from its own menu entry to update it.	Les mises à jour sont désactivées dans cette fenêtre : WordCraft a été lancé avec les réglages AppImage d'un autre programme. Lancez WordCraft depuis son propre élément de menu pour le mettre à jour.
 	Updating preview	Mise à jour de l'aperçu
@@ -793,12 +917,19 @@
 	Visible area horizontal position	Position horizontale de la zone visible
 	Visible area vertical position	Position verticale de la zone visible
 	Weak	Faible
+	Web Page	Page Web
+	Who last saved the document	Dernier enregistrement du document par
 	Whole box	Cadre entier
 	Whole frame	Cadre entier
 	Whole words only	Mots entiers uniquement
 	Will change	Sera modifié
 	With Shortcut	Avec raccourci
+	Word Document	Document Word
+	Word Macro-Enabled Document	Document Word prenant en charge les macros
+	Word Macro-Enabled Template	Modèle Word prenant en charge les macros
+	Word sources	Sources Word
 	Word template	Modèle Word
+	Word Template	Modèle Word
 	Yesterday	Hier
 	You can also right-click the count in the status bar to change it.	Vous pouvez aussi faire un clic droit sur le compteur de la barre d'état pour le modifier.
 	Zoom all open document windows when using the Zoom Tool	Zoomer sur toutes les fenêtres de document ouvertes lors de l'utilisation de l'outil Zoom

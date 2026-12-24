@@ -85,6 +85,12 @@ pub struct Services {
     /// not offered, and a command that would open, replace, close or switch to another document (or open another
     /// window) is refused (the page's own file still opens). It also stores what the editor saves ([`crate::host_saves`]).
     pub host_owns_documents: bool,
+    // //// Neoffice — added.
+    /// Web: the author to keep in the preferences in place of the one who signs the visit (a hosting page's
+    /// `?author=`); `None` keeps the one who signs. The app asks as it writes its preferences ([`crate::WordApp::prefs`]):
+    /// v0.22.0's web shell put the name back after each save, so a hosted editor saved twice a frame, and each save asks for
+    /// another frame: it never rested.
+    pub stored_author: Option<Box<dyn Fn(&str) -> Option<String>>>,
     // //// Neoffice — the files the hosting page hands over, apart from `intake` (what the person picks or drops): only
     // these open with the guard of `host_owns_documents` lifted.
     /// The files a hosting page sends to be the document, delivered asynchronously like the files of [`Services::intake`].

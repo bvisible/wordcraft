@@ -242,8 +242,10 @@ their own `//// Neoffice — added file` header.
   - Quit (`ui.quit`), new here, is among the commands a hosting page keeps for itself (`host_guard.rs`).
   - the font boxes list the framework's catalog, which scans the computer's folders on a thread: a browser has neither, and the box stayed closed on
     "Loading fonts…" (upstream's own build too). `widgets/web_catalog.rs` tells it the program's fonts and those added (`FontDb::added_files`);
-  - 822 strings of the new interface, the framework's own among them, have no French in craft-i18n: `crates/ui-egui/i18n/neoffice-fr.tsv` holds
+  - 953 strings of the new interface, the framework's own among them, have no French in craft-i18n: `crates/ui-egui/i18n/neoffice-fr.tsv` holds
     ours, which `build.rs` adds to the shared French catalog; a row upstream has always wins;
+  - a hosting page's name for the person is kept out of the stored preferences by the app itself (`Services::stored_author`): the web shell put
+    the browser's own back after each save, which made a hosted editor save, and draw, at every frame;
   - the browser build is compiled for size (`neoffice-web.yml`): upstream's code doubled between v0.19.1 and v0.22.0.
   New upstream workflows (`nightly*.yml`, `cache-prune.yml`, `notify-services.yml`) are disabled on this fork, like its others.
 

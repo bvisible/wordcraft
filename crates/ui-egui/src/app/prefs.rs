@@ -10,7 +10,9 @@ impl WordApp {
     /// preferences.
     pub fn prefs(&self) -> Prefs {
         let mut ui = self.ui.clone();
-        ui.author = Some(self.session.author.clone());
+        // //// Neoffice — a hosting page's name for the person is not stored (`Services::stored_author`).
+        let kept = self.services.stored_author.as_ref().and_then(|stored| stored(&self.session.author));
+        ui.author = Some(kept.unwrap_or_else(|| self.session.author.clone()));
         ui.initials = self.session.initials.clone();
         ui.dictionary = wordcraft_engine::proof::user_dictionary();
         ui.editing = self.session.prefs.clone();
