@@ -14,7 +14,7 @@
 
 use serde_json::Value;
 
-use crate::{WordApp, i18n};
+use crate::WordApp;
 
 /// The commands a hosted editor refuses whatever their parameters are: they open, create, close or switch to another
 /// document, or open another window. The engine opens documents in `cmd/file.rs`, `cmd/mailings/{labels,merge}.rs`,
@@ -54,7 +54,8 @@ const REFUSED: [&str; 17] = [
 /// switch to another document, or open another window: once the page owns the documents, none of them is the editor's
 /// to run.
 pub(crate) fn switches_document(id: &str, params: &Value) -> bool {
-    if REFUSED.contains(&id) {
+    // Quit asks about every document and closes them (not a command of the registry, so not in `REFUSED`).
+    if REFUSED.contains(&id) || id == "ui.quit" {
         return true;
     }
     // An `original` file given replaces the document with it as well.
@@ -88,35 +89,6 @@ pub fn opens_as_document(name: &str) -> bool {
     let sheet = [".xlsx", ".xlsm", ".xls", ".ods"].iter().any(|e| lower.ends_with(e));
     let list = lower.ends_with(".csv") || lower.ends_with(".tsv");
     !(picture || sheet || list || wordcraft_fonts::is_font_file_name(&lower))
-}
-
-// A file the person picks in the browser for a picture, a font or a recipient list arrives in the same inbox as a document
-// dropped or handed over by a hosting page, and the inbox opens whatever is no picture, font or list as the document (with
-// the hosting page's guard lifted for it). The browser's picker only suggests its filter (a system may let the person
-// choose any file), so the web shell takes a picked file only when it is of the kind asked for.
-/// Whether a file picked in the browser for `purpose` (`picture`, `font`, `recipients`; anything else is a document) is
-/// of that kind, by its name as the inbox reads it: a picture is inserted, a font added, a list loaded, never a document
-/// opened in their place.
-pub fn picked_file_fits(purpose: &str, name: &str) -> bool {
-    let lower = name.to_ascii_lowercase();
-    // As the inbox reads it (`is_spreadsheet_name`): a name that is only an extension (`.xlsx`) has none.
-    let extension = std::path::Path::new(&lower).extension().and_then(|e| e.to_str()).unwrap_or_default();
-    match purpose {
-        "picture" => ["png", "jpg", "jpeg", "gif", "webp", "bmp", "wmf", "emf"].contains(&extension),
-        "font" => wordcraft_fonts::is_font_file_name(&lower),
-        "recipients" => wordcraft_engine::cmd::mailings::RECIPIENT_EXTENSIONS.contains(&extension),
-        _ => true,
-    }
-}
-
-/// What the status bar says of a picked file [`picked_file_fits`] turned down.
-pub fn picked_file_refused(purpose: &str, name: &str) -> String {
-    let message = match purpose {
-        "font" => tl!("{name} can't be added as a font: nothing was added."),
-        "recipients" => tl!("{name} can't be loaded as a recipient list: nothing was loaded."),
-        _ => tl!("{name} can't be inserted as a picture: nothing was inserted."),
-    };
-    i18n::fmt(message, &[("name", name)])
 }
 
 impl WordApp {
@@ -165,7 +137,7 @@ impl WordApp {
     /// A save in the browser (`id`, a file named `name`) leaves the document saved: upstream's `keeps_everything`, and a text file
     /// a hosting page opened, saved under its own name (`file.save`): the person chose text.
     pub(crate) fn saved_whole(&self, id: &str, name: &str) -> bool {
-        crate::state::keeps_everything(name) || (id == "file.save" && self.is_text_saved_in_place(name))
+        crate::keeps_everything(name) || (id == "file.save" && self.is_text_saved_in_place(name))
     }
 
     /// What the status line says when a save handed to the page or a download failed: a page that opens the documents also
@@ -200,18 +172,27 @@ mod tests {
     use wordcraft_engine::Session;
 
     use super::*;
+    use crate::test_harness::HostPage;
     use crate::{Inbox, Services};
+
+    /// Waits for the files a person drops or picks, as the app's own frames take them.
+    fn take_dropped(a: &mut WordApp, sender: &craft::platform::open::IntakeSender, name: &str, bytes: &[u8]) {
+        let file =
+            craft::platform::open::DroppedFile { path: None, name: name.into(), bytes: Some(std::sync::Arc::from(bytes.to_vec())), handle: None };
+        sender.dropped(vec![file]);
+        a.drain_inbox();
+    }
 
     fn app() -> WordApp {
         WordApp::new(Session::new(wordcraft_doc::Document::new()), Services::default())
     }
 
     /// A hosted editor: the page opens the documents, and hands its file over through the host inbox.
-    fn hosted(text: &str) -> (WordApp, Inbox, Inbox) {
-        let inbox = Inbox::default();
+    fn hosted(text: &str) -> (WordApp, craft::platform::open::IntakeSender, Inbox) {
+        let (intake, dropped) = craft::platform::open::FileIntake::new(craft::host::Wake::none());
         let host_inbox = Inbox::default();
-        let services = Services { host_owns_documents: true, inbox: Some(inbox.clone()), host_inbox: Some(host_inbox.clone()), ..Default::default() };
-        (WordApp::new(Session::new(wordcraft_doc::Document::from_text(text)), services), inbox, host_inbox)
+        let services = Services { host_owns_documents: true, intake: Some(intake), host_inbox: Some(host_inbox.clone()), ..Default::default() };
+        (WordApp::new(Session::new(wordcraft_doc::Document::from_text(text)), services), dropped, host_inbox)
     }
 
     // //// Neoffice — Services::host_open_failed: the page hears of its file that did not open, and of nothing else.
@@ -230,8 +211,7 @@ mod tests {
         assert!(!told.borrow()[0].1.is_empty(), "the reason is given");
         // A file that opens, and a file the person dropped, are not told.
         host_inbox.lock().unwrap().push(("Page.txt".into(), b"Le texte que la page donne.\n".to_vec()));
-        inbox.lock().unwrap().push(("Picked.doc".into(), b"not a Word document either".to_vec()));
-        a.drain_inbox();
+        take_dropped(&mut a, &inbox, "Picked.doc", b"not a Word document either");
         assert_eq!(told.borrow().len(), 1);
     }
 
@@ -239,52 +219,38 @@ mod tests {
     // still becomes a Word document, and a page that does not host the editor changes nothing.
     #[test]
     fn hosted_text_file_is_saved_as_text() {
-        let got: std::rc::Rc<std::cell::RefCell<Vec<(String, Vec<u8>)>>> = Default::default();
-        let sink = got.clone();
-        let services = Services {
-            keep_text_format: true,
-            download: Some(Box::new(move |n: &str, b: &[u8]| {
-                sink.borrow_mut().push((n.to_string(), b.to_vec()));
-                Ok(())
-            })),
-            ..Default::default()
-        };
-        let mut a = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Une ligne de texte")), services);
+        let page = HostPage::default();
+        let last = |page: &HostPage| page.handed().pop().map(|f| (f.name, f.bytes)).unwrap();
+        let services = Services { keep_text_format: true, ..Default::default() };
+        let mut a = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Une ligne de texte")), services).with_host(page.host());
         for (opened, expect) in [("Notes.txt", "Notes.txt"), ("NOTES.TXT", "NOTES.TXT"), ("a.md", "a.md"), ("b.markdown", "b.markdown")] {
             a.session.path = Some(opened.into());
             a.session.dirty = true;
             a.run("file.save", json!({})).unwrap();
-            let (name, bytes) = got.borrow_mut().pop().unwrap();
+            let (name, bytes) = last(&page);
             assert_eq!(name, expect);
             assert!(String::from_utf8_lossy(&bytes).contains("Une ligne de texte"), "{opened}: the text itself");
             assert!(!a.session.dirty, "{opened}: saved under its own name is saved");
         }
-        // The rest is as upstream has it: a Word document, or another format that turns into one.
-        for (opened, expect) in [("c.html", "c.docx"), ("d.odt", "d.docx"), ("e.docx", "e.docx"), ("f.rtf", "f.docx"), ("g.docm", "g.docm")] {
+        // The rest is as upstream has it: a format that keeps everything goes back to its file, another turns into a Word
+        // document. (A page that wants the .docx of an .odt or .rtf says it is an import, `Services::host_import`.)
+        for (opened, expect) in [("c.html", "c.docx"), ("d.odt", "d.odt"), ("e.docx", "e.docx"), ("f.rtf", "f.rtf"), ("g.docm", "g.docm")] {
             a.session.path = Some(opened.into());
             a.run("file.save", json!({})).unwrap();
-            assert_eq!(got.borrow_mut().pop().unwrap().0, expect, "{opened}");
+            assert_eq!(last(&page).0, expect, "{opened}");
         }
         // Save As to another name is a copy, not the document: it stays unsaved.
         a.session.path = Some("Notes.txt".into());
         a.session.dirty = true;
         a.run("file.saveAs", json!({"path": "Autre.txt"})).unwrap();
-        assert_eq!(got.borrow_mut().pop().unwrap().0, "Autre.txt");
+        assert_eq!(last(&page).0, "Autre.txt");
         assert!(a.session.dirty);
 
         // Without the host's setting a text file turns into a Word document, as it always did.
-        let sink = got.clone();
-        let upstream = Services {
-            download: Some(Box::new(move |n: &str, b: &[u8]| {
-                sink.borrow_mut().push((n.to_string(), b.to_vec()));
-                Ok(())
-            })),
-            ..Default::default()
-        };
-        let mut b = WordApp::new(Session::new(wordcraft_doc::Document::from_text("x")), upstream);
+        let mut b = WordApp::new(Session::new(wordcraft_doc::Document::from_text("x")), Services::default()).with_host(page.host());
         b.session.path = Some("Notes.txt".into());
         b.run("file.save", json!({})).unwrap();
-        assert_eq!(got.borrow_mut().pop().unwrap().0, "Notes.docx");
+        assert_eq!(last(&page).0, "Notes.docx");
     }
 
     // About shows no link to the editor of origin (its site, its source on GitHub), hosted or not.
@@ -294,7 +260,7 @@ mod tests {
         for services in [Services::default(), Services { hide_community_links: true, host_owns_documents: true, ..Default::default() }] {
             let mut a = WordApp::new(Session::new(wordcraft_doc::Document::new()), services);
             a.run("ui.dialog", json!({"name": "about"})).unwrap();
-            let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_ui_state(
+            let mut h = crate::test_harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_ui_state(
                 |ui, app: &mut WordApp| {
                     let ctx = ui.ctx().clone();
                     app.logic(&ctx);
@@ -302,7 +268,7 @@ mod tests {
                 },
                 a,
             );
-            h.run();
+            crate::test_harness::frames(&mut h, 4);
             assert!(h.query_by_label_contains("MIT OR Apache-2.0").is_some(), "About is open, with its licence");
             for origin in ["getartcraft.com", "github.com/storytold"] {
                 assert!(h.query_by_label_contains(origin).is_none(), "About links to {origin}");
@@ -347,16 +313,15 @@ mod tests {
             assert!(a.run(id, params).is_err(), "{id} is the page's, not the editor's");
             assert_eq!(a.session.document_id(), before, "{id}: still the page's document");
         }
-        let said = a.status_msg.as_ref().map(|(m, _)| m.clone()).unwrap_or_default();
+        let said = a.status.as_ref().map(|s| s.text.clone()).unwrap_or_default();
         assert!(said.contains("hosts the editor"), "{said}");
         // Even a document with unsaved changes is not asked about: nothing is going to replace it.
         a.session.dirty = true;
         assert!(a.run("file.new", json!({})).is_err());
-        assert!(a.dialog.is_none());
+        assert!(a.dialog_host.is_empty());
         // A document the person picked or dropped (the shared inbox) does not lift the guard: it is refused.
         a.session.dirty = false;
-        inbox.lock().unwrap().push(("Picked.txt".into(), b"Un document choisi par la personne.\n".to_vec()));
-        a.drain_inbox();
+        take_dropped(&mut a, &inbox, "Picked.txt", b"Un document choisi par la personne.\n");
         assert_eq!(a.session.document_id(), before, "a picked document is not the page's");
         // The page's own file opens, and the guard is up again after it, even with a recipient list pick left pending
         // (a `.txt` would load as a list).
@@ -420,7 +385,7 @@ mod tests {
             assert!(hosted_app.run(id, params.clone()).is_err(), "{id} {params} must be refused in a hosted editor");
             assert_eq!(hosted_app.session.document_id(), page, "{id} {params}: still the page's document");
             assert_eq!(hosted_app.session.documents().len(), before, "{id} {params}: no document opened or closed");
-            assert!(hosted_app.dialog.is_none(), "{id} {params}: no dialog (a Save Changes prompt would close it)");
+            assert!(hosted_app.dialog_host.is_empty(), "{id} {params}: no dialog (a Save Changes prompt would close it)");
             assert!(hosted_app.has_document());
         }
         // The same commands are not all refused outside a hosted editor (it stays as upstream has it).
@@ -494,41 +459,6 @@ mod tests {
         .map(|(name, n)| (name.to_string(), n))
         .collect();
         assert_eq!(found, expected, "a command opens, replaces, switches or closes documents where the guard does not know: name it");
-    }
-
-    // What the web shell asks before it takes a file the person picked for a picture, a font or a list.
-    #[test]
-    fn a_file_picked_for_a_picture_a_font_or_a_list_is_never_taken_as_a_document() {
-        for (purpose, name) in [
-            ("picture", "photo.JPG"),
-            ("picture", "logo.png"),
-            ("picture", "drawing.emf"),
-            ("font", "Inter-Regular.ttf"),
-            ("font", "Family.OTF"),
-            ("recipients", "people.csv"),
-            ("recipients", "people.txt"),
-            ("recipients", "people.xlsx"),
-            ("document", "letter.docx"),
-            ("document", "notes.txt"),
-        ] {
-            assert!(picked_file_fits(purpose, name), "{purpose}: {name}");
-        }
-        for (purpose, name) in [
-            ("picture", "letter.docx"),
-            ("picture", "notes.txt"),
-            ("picture", "png"),
-            ("picture", "letter.docx.png.rtf"),
-            ("font", "letter.docx"),
-            ("font", "picture.png"),
-            ("recipients", "letter.docx"),
-            ("recipients", "page.html"),
-            ("recipients", ".xlsx"),
-        ] {
-            assert!(!picked_file_fits(purpose, name), "{purpose}: {name}");
-            // What the inbox would have done with it: open it as the document.
-            let message = picked_file_refused(purpose, name);
-            assert!(message.contains(name) && message.contains("nothing"), "{message}");
-        }
     }
 
     // What the web shell asks before it takes a file dropped on an editor whose page opens documents.

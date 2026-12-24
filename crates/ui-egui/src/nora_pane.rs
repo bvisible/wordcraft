@@ -38,6 +38,7 @@
 
 mod guard;
 
+use craft::automation::control::{ControlRequest, Reply};
 use craft_nora::{
     AppKind, CommandCall, CommandPolicy, Decision, DocActionKind, DocumentInfo, HttpRequest, HttpResponse, Input, NoraError, NoraSession, Output,
     PageContext, Selection, SessionConfig,
@@ -52,7 +53,6 @@ use wordcraft_engine::file_access::{self, AutomationRoots};
 use wordcraft_engine::{EditSnapshot, ViewState};
 
 use crate::WordApp;
-use crate::control::{ControlRequest, Outcome};
 
 /// The most characters of the selection told to Nora with a message; she reads the document herself
 /// when she needs more.
@@ -147,6 +147,15 @@ const THE_PERSON_S: &[&str] = &[
     "proof.installPack",
     "proof.removePack",
     "review.language.preferred",
+    // //// Neoffice — v0.22.0: the default formatting of the person's future documents, and the file kept in an embedded object, which
+    // goes to a file of theirs.
+    "format.setDefault",
+    "para.setDefault",
+    "layout.setDefault",
+    "styles.setDefault",
+    "design.setDefault",
+    "defaults.reset",
+    "object.saveEmbedded",
 ];
 
 /// What Nora may play in a WordCraft document, as far as the conversation decides it: everything but
@@ -233,10 +242,10 @@ fn let_go(app: &mut WordApp) {
 /// Nora's button in the title bar, at the right beside the search box, whatever tab of the ribbon is in view, where the
 /// page offers Nora (craft-nora-ui `launcher::button`, NeoMail's « Ask Nora »): a click opens or closes the pane on the
 /// same conversation, and the person's choice is remembered in the browser. Lit while the pane is open.
-pub fn top_button(app: &mut WordApp, ui: &mut Ui) {
-    if app.services.nora_http.is_none() {
-        return;
-    }
+///
+/// Gives back where it stands, for the title bar's own layout.
+pub fn top_button(app: &mut WordApp, ui: &mut Ui) -> Option<egui::Rect> {
+    app.services.nora_http.as_ref()?;
     let words = LauncherWords { label: tl!("Ask Nora").to_string(), tip: tl!("Nora, the Neoffice assistant").to_string() };
     let open = app.ui.nora_pane;
     ui.add_space(8.0);
@@ -245,6 +254,7 @@ pub fn top_button(app: &mut WordApp, ui: &mut Ui) {
     if response.clicked() && app.run("ui.nora", json!({"value": !open})).is_ok() {
         remember(!open);
     }
+    Some(response.rect)
 }
 
 /// Nora's pump while the window is hidden: with the window behind another (or the tab in the background) the browser
@@ -703,9 +713,9 @@ fn observe(app: &mut WordApp) -> Result<Value, String> {
 fn render_page(app: &mut WordApp, ctx: &egui::Context, page: u32, scale: f64) -> Result<Value, String> {
     let (request, _) = ControlRequest::new("ui.render", json!({"page": page, "scale": scale}));
     match crate::control::handle(app, ctx, &request) {
-        Outcome::Done(reply) if reply.get("ok").and_then(Value::as_bool) == Some(true) => Ok(reply.get("result").cloned().unwrap_or(Value::Null)),
-        Outcome::Done(reply) => Err(reply.get("error").and_then(Value::as_str).unwrap_or("the page could not be rendered").to_string()),
-        Outcome::Screenshot { .. } => Err("the page could not be rendered".to_string()),
+        Reply::Done(reply) if reply.get("ok").and_then(Value::as_bool) == Some(true) => Ok(reply.get("result").cloned().unwrap_or(Value::Null)),
+        Reply::Done(reply) => Err(reply.get("error").and_then(Value::as_str).unwrap_or("the page could not be rendered").to_string()),
+        _ => Err("the page could not be rendered".to_string()),
     }
 }
 
@@ -739,10 +749,10 @@ fn undo(app: &mut WordApp) -> Result<Value, String> {
 }
 
 /// The print dialog on the document, as File › Print makes it (`printing::submit`): the person chooses and confirms
-/// there, nothing is printed before. Where the editor has printers of its own (`print_native`, which prints without a
+/// there, nothing is printed before. Where the editor has printers of its own (`Spool::chooses_printer`, which prints without a
 /// dialog once a printer is chosen), its Print page opens instead: the person picks the printer and prints there.
 fn print(app: &mut WordApp) -> Result<Value, String> {
-    if app.services.print_native.is_some() {
+    if app.services.print.as_ref().is_some_and(craft::print::spool::Spool::chooses_printer) {
         app.run("file.print", json!({}))?;
         return Ok(json!({"dialog": true, "page": "print", "changed": false}));
     }
@@ -957,7 +967,7 @@ mod tests {
     }
 
     fn harness(app: WordApp) -> egui_kittest::Harness<'static, WordApp> {
-        egui_kittest::Harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_ui_state(
+        crate::test_harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_ui_state(
             |ui, app: &mut WordApp| {
                 let ctx = ui.ctx().clone();
                 app.logic(&ctx);
@@ -992,7 +1002,7 @@ mod tests {
         b.apply_prefs(serde_json::from_str(&saved).unwrap());
         assert!(b.ui.nora_pane);
         // Settings saved before the pane existed leave it off.
-        let old: crate::UiState = serde_json::from_str(r#"{"tab":"Insert"}"#).unwrap();
+        let old: crate::prefs::Prefs = serde_json::from_str(r#"{"tab":"Insert"}"#).unwrap();
         assert!(!old.nora_pane);
     }
 
@@ -1122,7 +1132,7 @@ mod tests {
         assert!(h.state().nora.panel.dictation_under_way(), "the microphone is asked for");
         h.state_mut().run("file.options", json!({"pane": "advanced"})).unwrap();
         h.run_steps(4);
-        h.get_by_label("Show the Nora assistant pane (experimental)").click();
+        h.get_by_role_and_label(egui::accesskit::Role::CheckBox, "Show the Nora assistant pane (experimental)").click();
         h.run_steps(4);
         assert!(!h.state().ui.nora_pane, "closed");
         assert!(h.state().ui.backstage, "the File tab still covers the window");
@@ -1137,11 +1147,11 @@ mod tests {
         a.run("file.options", json!({"pane": "advanced"})).unwrap();
         let mut h = harness(a);
         h.run_steps(4);
-        assert!(h.query_by_label("Assistant").is_some(), "the section is there");
-        h.get_by_label("Show the Nora assistant pane (experimental)").click();
+        assert!(h.query_all_by_label("Assistant").next().is_some(), "the section is there");
+        h.get_by_role_and_label(egui::accesskit::Role::CheckBox, "Show the Nora assistant pane (experimental)").click();
         h.run_steps(4);
         assert!(h.state().ui.nora_pane, "the checkbox turns it on");
-        h.get_by_label("Show the Nora assistant pane (experimental)").click();
+        h.get_by_role_and_label(egui::accesskit::Role::CheckBox, "Show the Nora assistant pane (experimental)").click();
         h.run_steps(4);
         assert!(!h.state().ui.nora_pane, "and off again");
     }
@@ -1170,6 +1180,8 @@ mod tests {
         a.run("ui.language", json!({"value": "fr"})).unwrap();
         a.run("ui.nora", json!({"value": true})).unwrap();
         let mut h = harness(a);
+        // The driver binds the interface language before the frame.
+        crate::test_harness::frame(&mut h);
         h.run_steps(4);
         assert!(h.query_by_label("Nora n'est pas encore disponible dans cette version").is_some());
         assert!(h.query_by_label("Nouvelle conversation").is_some());
@@ -1309,15 +1321,25 @@ mod tests {
     /// « Imprime-la »: the print dialog of the host opens on the document's PDF, as File › Print makes it.
     #[test]
     fn nora_prints_through_the_print_dialog_only() {
-        let printed: Arc<Mutex<Vec<Vec<u8>>>> = Arc::default();
-        let seen = printed.clone();
-        let services = Services {
-            print: Some(Box::new(move |bytes: &[u8]| {
-                seen.lock().unwrap_or_else(|e| e.into_inner()).push(bytes.to_vec());
-                Ok(())
-            })),
-            ..Services::default()
-        };
+        use craft::print::spool::{Pending, Spool, SpoolBackend};
+        /// The browser's print dialog: it keeps the PDF it is given, and the person chooses the printer there.
+        #[derive(Clone, Default)]
+        struct Dialog(Arc<Mutex<Vec<Vec<u8>>>>);
+        impl SpoolBackend for Dialog {
+            fn chooses_printer(&self) -> bool {
+                false
+            }
+            fn printers(&self) -> Option<Vec<craft::print::Printer>> {
+                None
+            }
+            fn prepare(&self, pdf: Vec<u8>, _job: craft::print::Job) -> Pending {
+                self.0.lock().unwrap_or_else(|e| e.into_inner()).push(pdf);
+                Pending { cancel: Box::new(|| false), run: Box::new(|| Ok(String::new())), waits_after_cancel: false }
+            }
+        }
+        let dialog = Dialog::default();
+        let printed = dialog.0.clone();
+        let services = Services { print: Some(Spool::with_backend(Arc::new(craft::host::InlineJobs), Arc::new(dialog))), ..Services::default() };
         let mut a = app(services);
         type_in(&mut a, "Lettre à imprimer");
         let answer = run(&mut a, DocActionKind::Print).unwrap();
@@ -1896,7 +1918,7 @@ mod tests {
         let mut a = app(Services::default());
         type_in(&mut a, "Hello");
         let prefs = a.session.prefs.clone();
-        let keys = serde_json::to_value(&a.session.keymap).unwrap();
+        let keys = serde_json::to_value(a.session.keymap()).unwrap();
         let ribbon = serde_json::to_value(&a.session.ribbon).unwrap();
         for (command, params) in [
             ("text.overtype", json!({"value": true})),
@@ -1915,7 +1937,7 @@ mod tests {
             refused(&mut a, command, params);
         }
         assert!(a.session.prefs == prefs, "the person's settings are as they were");
-        assert_eq!(serde_json::to_value(&a.session.keymap).unwrap(), keys);
+        assert_eq!(serde_json::to_value(a.session.keymap()).unwrap(), keys);
         assert_eq!(serde_json::to_value(&a.session.ribbon).unwrap(), ribbon);
         play(&mut a, "review.wordCount", json!({})).unwrap();
         // The language of the text itself is the document's: Nora sets it, the person's saved language stays.
@@ -2009,7 +2031,7 @@ mod tests {
             ("tools.search", json!({})),
         ] {
             refused(&mut a, command, params);
-            assert!(a.dialog.is_none(), "{command}: no dialog in front of the person");
+            assert!(a.dialog_host.is_empty(), "{command}: no dialog in front of the person");
         }
         assert!(!a.session.view.nav_pane, "nor a pane opened for them");
         assert!(!a.ui.backstage);
@@ -2110,7 +2132,12 @@ mod tests {
         // eight `para.*` clean-ups, `select.member`, `smartArt.itemColor`, `text.deleteSentenceBack`) are Nora's.
         // //// Neoffice — v0.19.1 (674): three new. Markdown Source (`view.markdownSource`, `view.markdownSourceText`) is refused by its
         // family (`view.`); Fit One Page (`layout.fitOnePage`, it shrinks the text to fit a page) is Nora's.
-        assert_eq!(ids.len(), 674, "WordCraft's commands changed: decide which new ones are the person's, then update this count");
+        // //// Neoffice — v0.22.0 (686): twelve new. `view.textSmoothing` is refused by its family; what sets the formatting of the
+        // person's future documents (`format.setDefault`, `para.setDefault`, `layout.setDefault`, `styles.setDefault`,
+        // `defaults.reset`, and `design.setDefault`, which now does so too) and the file an embedded object saves (`object.saveEmbedded`) are the person's by name; the others
+        // (`edit.pasteNestedTable`, `review.acceptAndNext`, `review.rejectAndNext`, `shape.rotation`, `shape.size`) are Nora's, as their
+        // like were.
+        assert_eq!(ids.len(), 686, "WordCraft's commands changed: decide which new ones are the person's, then update this count");
         for entry in THE_PERSON_S {
             let known = match entry.strip_suffix('*') {
                 Some(prefix) => ids.iter().any(|id| id.starts_with(prefix)),
@@ -2179,6 +2206,14 @@ mod tests {
             "proof.installPack",
             "proof.removePack",
             "review.language.preferred",
+            // //// Neoffice — v0.22.0 (see THE_PERSON_S).
+            "format.setDefault",
+            "para.setDefault",
+            "layout.setDefault",
+            "styles.setDefault",
+            "design.setDefault",
+            "defaults.reset",
+            "object.saveEmbedded",
         ];
         for id in &ids {
             let expected = families.iter().any(|family| id.starts_with(family)) || theirs.contains(id);
@@ -2197,7 +2232,7 @@ mod tests {
         let mut a = app(Services::default());
         a.run("ui.language", json!({"value": "fr"})).unwrap();
         // As every frame does before the pane plays what Nora asks.
-        crate::i18n::set_current(crate::i18n::Lang::from_pref(&a.ui.language));
+        crate::i18n::apply_language(crate::i18n::Lang::from_pref(&a.ui.language));
         type_in(&mut a, "un");
         type_in(&mut a, " deux");
         a.run("text.insert", json!({"text": " trois"})).unwrap();
@@ -2216,7 +2251,7 @@ mod tests {
         refused(&mut a, "format.fontDialog", json!({}));
         assert!(a.nora.asked.is_none(), "the pane keeps the requests only while it plays a command");
         a.run("format.fontDialog", json!({})).unwrap();
-        assert!(a.dialog.is_some(), "the person's Font dialog opens");
+        assert!(!a.dialog_host.is_empty(), "the person's Font dialog opens");
     }
 
     /// While Nora works, the pane's Send button is a Stop button: a click ends her turn there and then, the pane says
@@ -2249,6 +2284,8 @@ mod tests {
         a.run("ui.language", json!({"value": "fr"})).unwrap();
         a.run("ui.nora", json!({"value": true})).unwrap();
         let mut h = harness(a);
+        // The driver binds the interface language before the frame.
+        crate::test_harness::frame(&mut h);
         h.state_mut().nora.panel.set_draft("Bonjour");
         h.run_steps(2);
         h.get_by_label("Envoyer").click();

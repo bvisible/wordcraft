@@ -146,6 +146,8 @@ const COMPLETE_CATALOGS: &[(&str, &[(&str, &str)])] = &[
     ("sl", &[("Assistant", "Pomočnik"), ("Show the Nora assistant pane (experimental)", "Prikaži podokno pomočnika Nora (eksperimentalno)")]),
     // //// Neoffice — Arabic (Haiku, 12.11.2026).
     ("ar", &[("Assistant", "المساعد"), ("Show the Nora assistant pane (experimental)", "إظهار لوحة مساعد Nora (تجريبي)")]),
+    // //// Neoffice — Hindi (Haiku, 24.12.2026).
+    ("hi", &[("Assistant", "सहायक"), ("Show the Nora assistant pane (experimental)", "Nora सहायक पैनल दिखाएँ (प्रयोगात्मक)")]),
 ];
 
 /// What the pane says under a request lost to a tab in the background (craft-libs `ResumeWords`), and its button.
@@ -183,6 +185,8 @@ const RESUME_WORDS: &[(&str, &str, &str)] = &[
     ("zh-hant", "此分頁位於背景：Nora 無法在文件中執行操作。", "恢復"),
     // //// Neoffice — Arabic joined the interface in v0.18.0 (translated by Haiku, 12.11.2026, like the others).
     ("ar", "كانت علامة التبويب هذه في الخلفية: لم تتمكن Nora من التصرف في المستند.", "متابعة"),
+    // //// Neoffice — Hindi (Haiku, 24.12.2026).
+    ("hi", "यह टैब पृष्ठभूमि में था: Nora दस्तावेज़ में कार्य नहीं कर सकी।", "फिर से शुरू करें"),
 ];
 
 /// What the pane says of a reply whose turn could not act in the document in time (craft-libs `CorrectionWords`): nothing
@@ -324,6 +328,12 @@ const CORRECTION_WORDS: &[(&str, &str, &str)] = &[
         "لم يُنجز شيء في المستند: لم تتمكن Nora من التصرف فيه في الوقت المناسب. أعد الطلب إن كنت ما زلت بحاجة إليه.",
         "لم يُنجَز كل شيء: تعذّر تنفيذ جزء منه في المستند في الوقت المناسب.",
     ),
+    // //// Neoffice — Hindi (Haiku, 24.12.2026).
+    (
+        "hi",
+        "दस्तावेज़ में कुछ नहीं हुआ: Nora समय पर उसमें कार्य नहीं कर सकी। यदि आपको अब भी इसकी ज़रूरत है, तो फिर से पूछें।",
+        "यह सब पूरा नहीं हुआ: इसका एक भाग समय पर दस्तावेज़ में नहीं चल सका।",
+    ),
 ];
 
 /// The words of Nora's button in the title bar, which opens and closes her pane (craft-libs `LauncherWords`): its label,
@@ -362,6 +372,8 @@ const BUTTON_WORDS: &[(&str, &str, &str)] = &[
     ("zh-hant", "詢問 Nora", "Nora，Neoffice 助理"),
     // //// Neoffice — Arabic (Haiku, 12.11.2026).
     ("ar", "اسأل Nora", "Nora، مساعد Neoffice"),
+    // //// Neoffice — Hindi (Haiku, 24.12.2026).
+    ("hi", "Nora से पूछें", "Nora, Neoffice की सहायक"),
 ];
 
 /// Names in the Language menu that upstream's catalogs have no row for: the two Spanishes of the Americas (shown in English in

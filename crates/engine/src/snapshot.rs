@@ -1,4 +1,4 @@
-use crate::doc_state::{ColumnBlock, Selection, Undo};
+use crate::doc_state::{ColumnBlock, FindState, Selection, Undo};
 use std::sync::Arc;
 
 use wordcraft_doc::Document;
@@ -8,11 +8,15 @@ use wordcraft_layout::{DocLayout, NumeralMode, ViewMode};
 /// the undo and redo stacks (also the oldest undo steps the undo limit pushes out meanwhile), the
 /// open typing group, the pending
 /// [`Session::join_next_undo`]/[`Session::join_next_equation_edit`]/body IME replacement promises,
-/// whether the group has a step of its own, and the dirty flag. See
-/// [`Session::edit_snapshot`].
+/// whether the group has a step of its own, the formatting waiting at the caret (with where
+/// Backspace carried it over) and the dirty flag. See [`Session::edit_snapshot`].
 pub struct EditSnapshot {
     pub(super) doc: Document,
     pub(super) sel: Selection,
+    /// `Session::pending` and `Session::pending_at` then: they go together, so a restored caret
+    /// gets back the formatting it had, carried by Backspace or set there (#6518).
+    pub(super) pending: Option<wordcraft_doc::props::CharProps>,
+    pub(super) pending_at: Option<wordcraft_doc::Pos>,
     pub(super) history_len: usize,
     /// `Session::undo_evicted` when the snapshot was taken.
     pub(super) evicted: u64,
@@ -20,6 +24,9 @@ pub struct EditSnapshot {
     /// follow may push them out); at most [`SNAPSHOT_HEAD`].
     // //// Neoffice — or every undo step, from `edit_snapshot_whole` (the snapshot of the Nora pane).
     pub(super) head: Vec<Arc<Undo>>,
+    /// The newest undo step when the snapshot was taken, so a joined command or `push_undo` that
+    /// updates its mapping metadata in place is undone on [`Session::restore`].
+    pub(super) tail: Option<Arc<Undo>>,
     pub(super) redo: Vec<Arc<Undo>>,
     pub(super) typing_open: bool,
     pub(super) join_next: bool,
@@ -31,6 +38,9 @@ pub struct EditSnapshot {
     /// The body's replacement epoch then: a previewed replacement that is rolled back is not a
     /// replacement after all.
     pub(super) ime_body_epoch: u64,
+    /// Find/Navigation results and scope then, so a rolled-back transaction does not leave
+    /// cleared or shifted results behind.
+    pub(super) find: FindState,
 }
 
 /// Undo steps that the commands run between [`Session::edit_snapshot`] and [`Session::restore`]

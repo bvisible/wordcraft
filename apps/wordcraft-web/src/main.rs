@@ -5,8 +5,9 @@
 //! directory (output in `dist/web`).
 //!
 //! Differences from the desktop app: no TCP control channel; Open and Insert › Pictures use the
-//! browser file picker (bytes arrive through `Services::inbox`); Save and Export download.
-//! Preferences (theme, interface size, editing options…) are kept in `localStorage` (`prefs`).
+//! browser file picker (bytes arrive through the host's `Files`); Save and Export download.
+//! Preferences (theme, interface size, editing options…) are kept by the settings store in
+//! `localStorage` (`prefs`).
 //! URL flags: `?webgl` forces WebGL2; `?sample` opens the sample document.
 //! `?host=parent` (inside an `<iframe>`) talks to a same-origin parent page instead: it sends the
 //! document to open and stores what WordCraft saves (`host`). A page can also host WordCraft in
@@ -17,27 +18,28 @@
 //! `window.wordcraft` command API in a hosted editor (`api_policy`).
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
+// //// Neoffice — added modules: when the page command API may be installed, the URL's flags read by name, links in a tab of
+// their own, and the origin `?nora=` may name.
 #[cfg(any(target_arch = "wasm32", test))]
-mod prefs;
-#[cfg(any(target_arch = "wasm32", test))]
-mod save_fallback;
-// //// Neoffice — added modules: the page's URL flags, read as parameters by name (flags.rs), and where the Nora pane's
-// calls may go (nora_origin.rs). Their rules are plain Rust, built for the tests as well, so that they are tested natively.
+mod api_policy;
 #[cfg(any(target_arch = "wasm32", test))]
 mod flags;
 #[cfg(any(target_arch = "wasm32", test))]
-mod nora_origin;
-// //// Neoffice — added module: when upstream's page command API may be installed (never in a hosted editor), tested natively.
-#[cfg(any(target_arch = "wasm32", test))]
-mod api_policy;
-// //// Neoffice — added module: a link the editor opens goes to a tab of its own, never in the editor's place (links.rs).
-#[cfg(any(target_arch = "wasm32", test))]
 mod links;
+#[cfg(any(target_arch = "wasm32", test))]
+mod nora_origin;
+
+#[cfg(any(target_arch = "wasm32", test))]
+mod font_order;
+#[cfg(any(target_arch = "wasm32", test))]
+mod prefs;
 
 #[cfg(target_arch = "wasm32")]
 mod api;
 #[cfg(target_arch = "wasm32")]
 mod host;
+#[cfg(any(target_arch = "wasm32", test))]
+mod page_params;
 #[cfg(target_arch = "wasm32")]
 mod web;
 

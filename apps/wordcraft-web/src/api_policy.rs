@@ -34,7 +34,9 @@ mod tests {
             ("prefs.rs", include_str!("prefs.rs")),
             ("flags.rs", include_str!("flags.rs")),
             ("nora_origin.rs", include_str!("nora_origin.rs")),
-            ("save_fallback.rs", include_str!("save_fallback.rs")),
+            ("links.rs", include_str!("links.rs")),
+            ("page_params.rs", include_str!("page_params.rs")),
+            ("font_order.rs", include_str!("font_order.rs")),
             ("web/font_store.rs", include_str!("web/font_store.rs")),
             ("web/nora.rs", include_str!("web/nora.rs")),
         ];

@@ -23,9 +23,9 @@ const MAX_REBRANDED: usize = 1024;
 
 /// The name the interface shows: `NEOFFICE_PRODUCT_NAME` when the build sets it (not blank),
 /// upstream's otherwise.
-pub fn name() -> &'static str {
-    match option_env!("NEOFFICE_PRODUCT_NAME").map(str::trim) {
-        Some(ours) if !ours.is_empty() => ours,
+pub const fn name() -> &'static str {
+    match option_env!("NEOFFICE_PRODUCT_NAME") {
+        Some(ours) if !ours.trim_ascii().is_empty() => ours.trim_ascii(),
         _ => UPSTREAM,
     }
 }

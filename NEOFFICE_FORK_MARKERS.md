@@ -10,8 +10,8 @@ At the next upstream merge, `grep -rn "////"` in the source plus this file give 
 picture of what is ours and why.
 
 - **Upstream**: `storytold/wordcraft`, branch `main`.
-- **Base of the divergence**: `5d658dc033f3139926839bffd6ae0eef558c210c`, the tag `v0.19.1` (2026-11-25, a release commit off upstream's `main`
-  `09faec42`, "pre-UI-port": the check's common ancestor with `main` is `09faec42`), merged on 2026-12-01 (before: `079f478bd85df7bcc567e3bafa7d7219096f9c3c`,
+- **Base of the divergence**: `e059dd7ec2d5477a367195d7789ad085a39a8368`, the tag `v0.22.0`, merged on 2026-12-24 (before: `5d658dc033f3139926839bffd6ae0eef558c210c`,
+  the tag `v0.19.1`, merged on 2026-12-01; `079f478bd85df7bcc567e3bafa7d7219096f9c3c`,
   the tag `v0.18.1`, merged on 2026-11-12; `5cd53f184aab11def13b7fced18727159b9bc96a`, the tag `v0.14.0`, merged on 2026-11-02;
   `9130181`, the tag `v0.10.0`, merged on 2026-10-23, and `a9afeb4`, upstream's `main` of 2026-10-14; `version-15` was cut at the tag `v0.6.1`,
   `7dfa6b0`, on 2026-10-13). Move it at each upstream merge. The check works it out itself (the common ancestor with
@@ -55,13 +55,13 @@ their own `//// Neoffice — added file` header.
   the interface for a dialog, a file picker or a pane's search box is refused: while the pane plays a
   command, `WordApp::after_command` hands such requests to the pane instead of acting on them (a
   marked line in `crates/ui-egui/src/app/commands.rs`). Nora's commands also run with automation roots that
-  grant no file at all (`AutomationRoots::none`, added in `crates/engine/src/file_access.rs` with its
-  test). An action that fails puts back the document, its undo history and the person's view as they
+  grant no file at all (`AutomationRoots::none`, upstream's since v0.22.0; our test of it stays in
+  `crates/engine/src/file_access.rs`). An action that fails puts back the document, its undo history and the person's view as they
   were. The pane's Undo takes back Nora's last change only while the document is still at the revision
   that change left (`Session::rev`), so it never takes back the person's own work, also after they
   undid Nora's change and typed; an action that changed nothing answers with `"changed": false` and
   leaves nothing for the pane's Undo (craft-nora offers no Undo for it either, from `9d28340` on;
-  `Cargo.toml` pins `ffba833`, the fork's merge of upstream craft-libs `main` `d73e274`, whose Nora crates are those of `8fe8f1f`). While Nora works the panel's Send button is a Stop button, and a failure of
+  `Cargo.toml` pins `c85df71`, the fork's merge of the craft-libs revision upstream's v0.22.0 pins, `c09cc994`; its Nora crates are those of `8fe8f1f`). While Nora works the panel's Send button is a Stop button, and a failure of
   the connection to Nora is said in the interface language (`error_words`, French in `i18n/neoffice.rs`). At the undo limit (500 steps) the pane counts Nora's steps with
   upstream's `Session::undo_mark` (v0.10.0; ours, `undo_pushed`, gave the same count and is gone) and rolls a
   failed action back with `Session::edit_snapshot_whole`, added in `crates/engine/src/session/snapshot.rs` (marked):
@@ -107,8 +107,8 @@ their own `//// Neoffice — added file` header.
   (storytold/craft-libs: the same messages for every Craft app, and a second mode, `data-host="page"`, DOM `CustomEvent`s on the
   canvas, for a page that runs the editor in its own document): **we keep our own `host.rs`** (decision of 2026-11-12: its guarantees
   are ours, `wordcraft:saved` above all, a save that is refused must never look saved), so `Bridge::detect(&canvas)` is not used, a
-  canvas with `data-host="page"` is not a hosted editor here, and `craft-web-host` stays in `apps/wordcraft-web/Cargo.toml`
-  (marked) unused by our code. **No page command API in a hosted editor**: upstream's `window.wordcraft` (`apps/wordcraft-web/src/api.rs`,
+  canvas with `data-host="page"` is not a hosted editor here, and the `web-host` feature of `craft` stays in
+  `apps/wordcraft-web/Cargo.toml` as upstream has it, unused by our code. **No page command API in a hosted editor**: upstream's `window.wordcraft` (`apps/wordcraft-web/src/api.rs`,
   `craft-web-api`: `execute`, `commands`, `docInspect`, `uiInspect`, `screenshot`) is a control channel any script of the page can
   call; `apps/wordcraft-web/src/api_policy.rs` (new file, tested natively, and a test reads `web.rs` to prove the install goes through
   it) installs it only in an editor no page hosts. Ours is what the upstream bridge lacks, marked in that file
@@ -120,7 +120,7 @@ their own `//// Neoffice — added file` header.
   the browser stores) and the web-sys features of `apps/wordcraft-web/Cargo.toml`. Since v0.10.0 each
   save handed over is a save that finishes later on upstream's tickets (`async_saves`, #1315), as one in the
   browser's save picker is: the new file `crates/ui-egui/src/host_saves.rs` starts the ticket (from upstream's
-  `host_save` and `download` hooks, which the bridge sets, and `Services::async_saves` stays the app's, where
+  `Files` service, which the bridge wraps (`HostedFiles`), and `Services::async_saves` stays the app's, where
   upstream's bridge clears it) and ends it with the page's answer, and a refusal takes upstream's own path
   (`settle_async_saves`, one marked line for "Couldn't save" instead of "Couldn't download"). The Nora pane's state is
   applied after the preferences upstream's browser build keeps (`prefs.rs`, `localStorage`); with a hosting page, the
@@ -134,8 +134,8 @@ their own `//// Neoffice — added file` header.
   command does nothing. Upstream's own bridge now saves a file under the name it was opened with, as a desktop Save
   does (v0.11.0); what remains ours is that a text file counts as saved. Marked changes in
   `crates/ui-egui/src/services.rs` (the two fields), `app/files.rs` (`default_save_name`), `app/commands.rs` (the download
-  branch of `execute`, `ui.discord`), the new file `host_guard.rs` (the small functions and their tests), `chrome.rs`,
-  `ribbon/review.rs`, `backstage.rs`, `dialogs/dispatch.rs` and `options.rs`. Every other build behaves as before.
+  branch of `execute`, `ui.discord`), the new file `host_guard.rs` (the small functions and their tests), `chrome/title_bar.rs`,
+  `ribbon/review.rs`, `backstage.rs`, `credits.rs`, `dialogs/host.rs` and `options.rs`. Every other build behaves as before.
 
 - **A hosting page opens the documents** (`Services::host_owns_documents`, set by
   `apps/wordcraft-web/src/host.rs`, so only when a page frames the editor with `?host=parent`): the editor does not
@@ -151,10 +151,7 @@ their own `//// Neoffice — added file` header.
   command that adds, replaces, switches or closes a document without being named. New Window, Switch Windows, Labels and
   Finish & Merge have no button in a hosted ribbon (`ribbon/view.rs`, `ribbon/mailings.rs`). File › Home, New, Open, Recover
   (v0.10.0) and Close are not pages of the File menu (`backstage.rs`) and no Start screen shows (`app.rs`), and a document
-  dropped on the editor is not taken (`opens_as_document`, asked by `apps/wordcraft-web/src/web.rs`); in every browser
-  build, a file picked for a picture, a font or a recipient list that is none of these is not taken either
-  (`picked_file_fits`, asked by the picker in `web.rs`: the picker's filter is only a suggestion, and the inbox would
-  open it as the document); the page's own files arrive in an inbox of their own (`Services::host_inbox`, filled by
+  dropped on the editor is not taken (`opens_as_document`, asked by `apps/wordcraft-web/src/web.rs`); the page's own files arrive in an inbox of their own (`Services::host_inbox`, filled by
   `host.rs`), and only they lift the guard: a document picked or dropped by the person is refused by it; the file the page
   hands over still opens (`drain_inbox` lifts the guard for it). Before, File › New or Open in a hosted window replaced
   the document of the page with another one the page knew nothing about. Every other build behaves as before.
@@ -164,18 +161,16 @@ their own `//// Neoffice — added file` header.
   otherwise, so upstream's builds and every test run are unchanged. `i18n::tr` passes its result through
   `brand::rebrand`, which swaps the whole word `WordCraft` in every language without touching the catalogs (the licence
   line keeps it); the title bar, the window title, two error messages and the page that failed to start call
-  `brand::name()` (marked lines in `app/commands.rs`, `windows.rs`, `chrome.rs`, `i18n.rs` and `apps/wordcraft-web/src/web.rs`). The page
+  `brand::name()` (marked lines in `app/commands.rs`, `os_window.rs`, `lib.rs`, `chrome/title_bar.rs`, `i18n.rs` and `apps/wordcraft-web/src/web.rs`). The page
   title and the loading text are ours in `apps/wordcraft-web/index.html`. Stored or compared names (storage folders,
   `WordCraft User`, `wordcraft:*` messages, `ai.storyteller.*`) and the native app keep upstream's.
 
 - **French spelling, redone on upstream's `craft-proof`** (2026-11-12): upstream moved `crates/proof` out of the repository (v0.15.0) into
   craft-libs' `craft-proof`, and made French a downloaded Language pack (`fr.tar.zst`); a browser build can neither read a folder nor
   download. Our `crates/proof` is gone (the merge took upstream's deletion, our `fr/` module with it), and French is rebuilt on the new crate:
-  **`craft-proof` comes from Neoffice's craft-libs fork** (`Cargo.toml`, `wordcraft-proof`, revision `ffba833` since 2026-12-01: upstream's
-  `main` `d73e274`, which has upstream's own French grammar and suggestions, merged with nine generic commits described in that fork's
-  `NEOFFICE_FORK_MARKERS.md`; before, `2cc39ca` on upstream's `01315d9`). Upstream's v0.19.1 pins an older craft-proof (`93dac78c`), so the fork's
-  is newer than the release expects: it knows Gujarati and Hindi, which `crates/ui-egui/src/options.rs` names as upstream's `main` does (marked),
-  and its French messages write French typography (`Mot répété : « a »` with no-break spaces, `french_cases.rs`). dictionaries a program carries inside itself
+  **`craft-proof` comes from Neoffice's craft-libs fork** (`Cargo.toml`, `wordcraft-proof`, revision `c85df71` since 2026-12-24: `c09cc994`,
+  the craft-libs revision this release pins, which has upstream's own French grammar and suggestions, merged with our generic commits described in
+  that fork's `NEOFFICE_FORK_MARKERS.md`; before, `ffba833` on upstream's `d73e274`). Its French messages write French typography (`Mot répété : « a »` with no-break spaces, `french_cases.rs`). dictionaries a program carries inside itself
   (`craft_proof::embedded::embed_dictionary`), the affix engine's `watts`, `L'ALLEMAGNE` and KEEPCASE-homonym fixes (`Bit`, `Bar`), `km²` and
   `l'OTAN`, suggestions with an elision (`jai` is `j'ai` first, `dacord` is `d'accord`) and the wrong part of a hyphenated word, and French repeated-word and
   spacing checks. Here: the new file `crates/engine/src/french.rs` embeds the dictionary (`assets/spelling/fr/`, Grammalecte's "classique",
@@ -200,13 +195,14 @@ their own `//// Neoffice — added file` header.
   `app.rs`, `app/commands.rs`, `lib.rs`, `window_ui.rs` and `i18n/neoffice.rs`. Upstream's v0.19.0 has no read of its own (its web Paste still
   pastes the editor's copy). Its Ctrl+Shift+V (text only, #1537) pastes the browser's paste event's text and never also starts our read: a test in
   `crates/ui-egui/src/keys/tests.rs` (marked) holds it. Ctrl+V too (2026-12-01, after a tester found the text pasted twice, already so in
-  0.18.1): the browser sends Mod+V as a key and then a paste event; upstream runs Paste from the key (`dispatch` in `keys/shortcuts.rs`), which
-  in this fork read the clipboard and pasted a second time. On the canvas of a browser build the key now leaves the paste to the event
-  (`browser_paste_follows`, marked); with the canvas unfocused, where no paste event is taken, the key still reads. Its test is in
+  0.18.1): the browser sends Mod+V as a key and then a paste event; in upstream's
+  v0.19.1 the key ran Paste too, which in this fork read the clipboard and pasted a second time. On the canvas of a browser build the key leaves
+  the paste to the event (since v0.22.0 upstream's framework does it for Mod+V, `browser_clipboard::left_to_the_event` for Mod+Shift+V); with the
+  canvas unfocused, where no paste event is taken, the key still reads. Its tests are in
   `keys/tests.rs` (marked).
 
 - **No link to the editor of origin, and no link in the editor's place** (2026-12-01): About has no link to upstream's site or its source on
-  GitHub, hosted or not (`about_dialog` in `crates/ui-egui/src/dialogs/dispatch.rs`, marked; a test in `host_guard.rs`); the licence line keeps
+  GitHub, hosted or not (`about_info_for` in `crates/ui-egui/src/credits.rs`, marked; a test in `host_guard.rs`); the licence line keeps
   the attribution. egui's hyperlinks open in the same tab unless a modifier key is held, which in a hosting page's frame replaced the editor:
   the new file `apps/wordcraft-web/src/links.rs` sends every link of a pass to a tab of its own (called at the end of `WebShell::ui`, marked).
 
@@ -219,13 +215,32 @@ their own `//// Neoffice — added file` header.
 - **No link out of the hosting page's site** (`WordApp::links_outside`, `host_guard.rs`; the same flag as the community links): upstream's
   v0.19.0 "Get the Missing Fonts" box (`crates/ui-egui/src/font_download.rs`) links to the font publishers' download pages (Microsoft's Aptos and
   Cascadia). In a hosted editor it does not come up by itself, the status bar's missing-fonts menu does not offer it, and opened by a command it
-  has no Download button (marked lines in `font_download.rs` and `chrome.rs`, a test in `font_download/tests.rs`). The fonts are still named, and
+  has no Download button (marked lines in `font_download.rs` and `chrome/status_bar.rs`, a test in `font_download/tests.rs`). The fonts are still named, and
   Add Font… stays.
 
 - **The merge of v0.19.1** (2026-12-01): upstream moved the formats (DOCX, RTF, ODF, the `.doc` reader, Markdown, HTML, LaTeX, MathML, ZIP,
   images, metafiles) into craft-libs crates at `93dac78c` (zip 9.1.0, past GHSA-m665-v7pm-7grj); the fork's clippy fixes in the table tests were
   made upstream too (taken). No upstream workflow of this release notifies a service or runs at night; `printing.yml` and `house-rules.yml` run on
   `main` and pull requests only, which this fork has none of.
+
+- **The merge of v0.22.0** (2026-12-24): upstream moved the whole interface (title bar, ribbon, File page, dialogs, panes, status line) to craft-libs'
+  shared framework, the `craft` facade. What moved with it, each adaptation carried by hand:
+  - files the host hands over or takes back go through `craft::host::Files`: `Services::download`, `inbox` and `print_native` are gone. The bridge of
+    `apps/wordcraft-web/src/host.rs` wraps the browser's `Files` (`HostedFiles`), so each save still starts a ticket of `host_saves.rs`; the tests
+    use `test_harness::HostPage`;
+  - the picker guard `picked_file_fits` is gone: a file picked for a picture, a font or a recipient list now comes back to the request that
+    asked for it (`AfterPick`), it can no longer open as the document; a dropped document is still refused (`opens_as_document`);
+  - the title bar, the search box and the status bar are files of their own (`chrome/title_bar.rs`, `chrome/search.rs`, `chrome/status_bar.rs`), the
+    dialogs' table is `dialogs/host.rs` (`dialogs/dispatch.rs` is gone), the About dialog is `credits.rs`;
+  - keys fire through the framework's command board (`app/command_board.rs`), so `browser_paste_follows` of `keys/shortcuts.rs` is gone: the
+    framework itself leaves Mod+V to the browser's paste event. For Mod+Shift+V it takes the key and the event for one shortcut and drops the
+    event's text, so the web shell keeps it (`browser_clipboard::note_paste_event`) for Keep Text Only (`with_the_event_s_text`);
+    both tests stay in `keys/tests.rs`;
+  - the shell runs the window's body twice a frame, once to measure: the Nora pane is not drawn in the measuring run (`panes/host.rs`);
+  - six new commands are the person's, not Nora's (`THE_PERSON_S`): the defaults of future documents and an embedded object's file;
+  - the names of Gujarati and Hindi (`options.rs`) are upstream's now;
+  - Quit (`ui.quit`), new here, is among the commands a hosting page keeps for itself (`host_guard.rs`).
+  New upstream workflows (`nightly*.yml`, `cache-prune.yml`, `notify-services.yml`) are disabled on this fork, like its others.
 
 ## Files that cannot carry a comment
 

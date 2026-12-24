@@ -2,8 +2,8 @@
 
 //! The ribbon and context-menu Paste in the browser.
 //!
-//! A desktop host reads the system clipboard at once ([`crate::Services::clipboard_text`]); a
-//! browser only reads it asynchronously, and upstream's web build pastes the document's own copy
+//! A desktop host reads the system clipboard at once ([`crate::system_clipboard`]); a browser only
+//! reads it asynchronously, outside its paste events, and upstream's web build pastes the document's own copy
 //! instead: text copied in another program never came in from the Paste button or the right-click
 //! menu (only Ctrl+V, whose paste event carries the text, brought it). Here, a Paste, Keep Text
 //! Only or Merge Formatting with no text asks the host to read the clipboard
@@ -18,6 +18,7 @@ use serde_json::{Value, json};
 use wordcraft_engine::cmd::paste::MAX_PASTE_BYTES;
 
 use crate::WordApp;
+use crate::system_clipboard::PASTE_EVENT_TEXT;
 
 /// The system clipboard as the browser read it for the ribbon or a menu's Paste.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -48,10 +49,51 @@ fn reads_the_clipboard(id: &str) -> bool {
     matches!(id, "edit.paste" | "edit.pasteText" | "edit.pasteMerge")
 }
 
-/// Start the browser's read for a Paste that has no text and a host that reads asynchronously only.
+/// Whether the Paste says what it pastes, or the browser's paste event brought it (its text, under
+/// [`PASTE_EVENT_TEXT`], or a picture offered to the clipboard for this frame): nothing to read then.
+fn has_content(app: &WordApp, params: &Value) -> bool {
+    ["text", "html", "rtf", "picture", PASTE_EVENT_TEXT].iter().any(|key| params.get(key).is_some())
+        || crate::system_clipboard::handle(app).is_some_and(|clip| !clip.formats().is_empty())
+}
+
+/// Whether the key's Keep Text Only leaves the paste to the browser's own paste event: the browser sends one after
+/// Ctrl+Shift+V, which the page takes while it has the keyboard, and pasting here too would paste twice.
+pub(crate) fn left_to_the_event(app: &WordApp, ctx: &egui::Context, id: &str, params: &Value) -> bool {
+    id == "edit.pasteText"
+        && !has_content(app, params)
+        && app.services.read_clipboard_async.is_some()
+        && app.canvas.paste_event_follows_chord
+        && app.canvas.focused(ctx)
+}
+
+/// The host calls this with each frame's raw events, once the commands of the frame before have run: it keeps the text of
+/// the browser's paste event. The interface takes that event for the chord Ctrl+Shift+V (the press and the event are one
+/// shortcut) and drops its text, which Keep Text Only then has nowhere else to find: a browser's clipboard cannot be read
+/// at once, and a read of it would ask the person.
+pub fn note_paste_event(app: &mut WordApp, events: &[egui::Event]) {
+    app.paste_event_text = events.iter().rev().find_map(|event| match event {
+        egui::Event::Paste(text) if !text.is_empty() => Some(text.clone()),
+        _ => None,
+    });
+}
+
+/// The key's Keep Text Only with the text of the paste event that came with it.
+pub(crate) fn with_the_event_s_text(app: &mut WordApp, id: &str, mut params: Value) -> Value {
+    if id == "edit.pasteText"
+        && app.services.read_clipboard_async.is_some()
+        && !has_content(app, &params)
+        && let Some(text) = app.paste_event_text.take()
+        && let Some(o) = params.as_object_mut()
+    {
+        o.insert("text".into(), Value::String(text.replace("\r\n", "\n")));
+    }
+    params
+}
+
+/// Start the browser's read for a Paste that has nothing to paste and a host that reads asynchronously only.
 /// `Some` when the command now waits for the read (it runs from [`poll`]).
 pub(crate) fn start(app: &mut WordApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
-    if app.browser_paste_running || app.services.clipboard_text.is_some() || !reads_the_clipboard(id) || params.get("text").is_some() {
+    if app.browser_paste_running || !reads_the_clipboard(id) || has_content(app, params) {
         return None;
     }
     let read = app.services.read_clipboard_async.as_ref()?;
@@ -61,6 +103,11 @@ pub(crate) fn start(app: &mut WordApp, id: &str, params: &Value) -> Option<Resul
     Some(Ok(json!({"pending": "clipboard"})))
 }
 
+/// Whether the two texts are the same but for their line ends (Windows gives back `\r\n`).
+fn same_text(a: &str, b: &str) -> bool {
+    a.replace("\r\n", "\n") == b.replace("\r\n", "\n")
+}
+
 /// Run the Paste whose read has arrived, once, with the text and HTML read.
 pub(crate) fn poll(app: &mut WordApp) {
     let Some(pending) = &app.browser_paste else { return };
@@ -68,8 +115,11 @@ pub(crate) fn poll(app: &mut WordApp) {
     let Some(Pending { id, mut params, .. }) = app.browser_paste.take() else { return };
     let text = read.text.filter(|t| !t.is_empty());
     let pasted_text = text.is_some();
+    let own = app.session.clipboard.is_some() && text.as_deref().is_some_and(|t| same_text(t, &app.session.clipboard_text));
     if let (Some(text), Some(o)) = (text, params.as_object_mut()) {
         o.insert("text".into(), Value::String(text));
+        // The system clipboard's, so not the document's own copy, unless the text is that copy's.
+        o.insert("privateClipboard".into(), Value::Bool(own));
         if id != "edit.pasteText"
             && let Some(html) = read.html.filter(|h| !h.trim().is_empty() && h.len() <= MAX_PASTE_BYTES)
         {
@@ -159,16 +209,16 @@ mod tests {
         a.run("edit.paste", json!({})).unwrap();
         answer(&reads, ClipboardRead { refused: true, ..Default::default() });
         poll(&mut a);
-        assert_eq!(a.status_msg.as_ref().map(|(m, _)| m.as_str()), Some(CLIPBOARD_REFUSED));
+        assert_eq!(a.status.as_ref().map(|s| s.text.as_str()), Some(CLIPBOARD_REFUSED));
         assert_eq!(reads.borrow().len(), 1, "the Paste run after the read never asks again");
     }
 
     #[test]
-    fn a_host_that_reads_the_clipboard_at_once_never_waits_for_the_browser() {
+    fn a_paste_that_brings_its_content_never_reads_the_clipboard() {
         let (mut a, reads) = app();
-        a.services.clipboard_text = Some(Box::new(|| Some("now".into())));
-        a.run("edit.paste", json!({})).unwrap();
+        a.run("edit.paste", json!({"text": "explicit"})).unwrap();
+        a.run("edit.paste", json!({PASTE_EVENT_TEXT: " event"})).unwrap();
         assert!(reads.borrow().is_empty());
-        assert_eq!(first_para(&a), "now");
+        assert_eq!(first_para(&a), "explicit event");
     }
 }

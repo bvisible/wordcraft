@@ -28,7 +28,7 @@
 //!     Export Page as PNG: `false`. They are copies; the document's file stays the same.
 //! - `wordcraft:saved` (from the parent): `{ name, ok, error }`. //// Neoffice's addition, upstream's bridge has no
 //!   answer to a save: how storing `name` went. Each save handed over is a save that finishes later, on upstream's
-//!   tickets (`wordcraft_ui_egui::host_saves`, `async_saves`): until the parent answers it is not confirmed (the
+//!   saves in flight (`wordcraft_ui_egui::host_saves`): until the parent answers it is not confirmed (the
 //!   leave-page guard of the parent warns); `ok: false` marks the document unsaved again and says why in the status
 //!   bar; a later `ok: true` for a save already refused marks it saved again when it has not changed since it was
 //!   handed over (a refused save the user then settled, by replacing the other version, ends there). The Drive of the
@@ -42,19 +42,32 @@
 //! Only the parent window on the page's own origin is heard or answered. In host mode the parent
 //! guards leaving the page, and `?author=` names the user for comments and tracked changes.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
+
+use craft::host::{FileError, Files, PendingPick, PickId, PickRequest, Picked, WriteIntent};
+use craft::platform::browser_files::BrowserFiles;
 
 use wasm_bindgen::JsCast as _;
 use wasm_bindgen::JsValue;
 use wasm_bindgen::closure::Closure;
 // //// Neoffice — the tickets of the saves handed to the page, and the page's file named for Nora's pane.
-use wordcraft_ui_egui::async_saves::AsyncSaves;
 use wordcraft_ui_egui::host_saves::HostSaves;
 use wordcraft_ui_egui::{HostImport, Inbox, NoraFile, Services, WordApp};
 
 /// The longest user name taken from `?author=`.
 const MAX_AUTHOR_CHARS: usize = 200;
+
+/// The name of a save that has none.
+const DEFAULT_NAME: &str = "Document.docx";
+
+thread_local! {
+    /// The page's bridge, for [`HostedFiles`]: `Files` is `Send + Sync` but the page's windows are not. The browser runs
+    /// everything on one thread, so a save, called in the pass of the user's gesture, reaches it here.
+    static BRIDGE: RefCell<Option<Bridge>> = const { RefCell::new(None) };
+}
 
 #[derive(Clone)]
 pub struct Bridge {
@@ -87,9 +100,9 @@ impl Bridge {
 
     /// Hand saved and exported files to the parent instead of downloading them, report unsaved
     /// changes to it, and hear the files it sends.
-    // //// Neoffice — and its answers to the saves: each save handed over starts a ticket in `saves` (the app's) that the
-    // parent's answer ends; the shell settles the parent's late answers with what this returns.
-    pub fn connect(&self, services: &mut Services, saves: AsyncSaves, ctx: egui::Context) -> HostSaves {
+    // //// Neoffice — and its answers to the saves, which end those [`HostedFiles`] handed over (`saves`); the shell settles
+    // the parent's late answers with the same `saves`.
+    pub fn connect(&self, services: &mut Services, saves: HostSaves, ctx: egui::Context) {
         // //// Neoffice — a page that frames the editor has its own Drive and its own community: a text file is saved as
         // text, and the upstream project's links are not shown (`Services::keep_text_format`, `hide_community_links`).
         services.keep_text_format = true;
@@ -97,7 +110,6 @@ impl Bridge {
         // //// Neoffice — and it opens the documents: no Home, New or Open in the editor, no other document opened or
         // closed, no other window (`Services::host_owns_documents`).
         services.host_owns_documents = true;
-        let host_saves = HostSaves::new(saves);
         // //// Neoffice — the page's name for each file it sends, which Nora's pane reads (`nora_pane::named_file`).
         let file = NoraFile::default();
         services.nora_file = Some(file.clone());
@@ -108,31 +120,13 @@ impl Bridge {
         // //// Neoffice — whether the page sent its file as an import (`Services::host_import`).
         let import = HostImport::default();
         services.host_import = Some(import.clone());
-        self.listen(inbox, file, import, host_saves.clone(), ctx);
-        let bridge = self.clone();
-        let handed = host_saves.clone();
-        services.host_save = Some(Box::new(move |name: &str, bytes: &[u8], save_as: bool| {
-            let name = bridge.post_save(name, bytes, save_as)?;
-            // //// Neoffice — not confirmed until the parent answers; the shell notes which revision of the document this was.
-            handed.handed(&name);
-            Ok(())
-        }));
+        self.listen(inbox, file, import, saves, ctx);
+        BRIDGE.with(|b| *b.borrow_mut() = Some(self.clone()));
         // //// Neoffice — the page's file that did not open is said to the page (`Services::host_open_failed`).
         let bridge = self.clone();
         services.host_open_failed = Some(Box::new(move |name: &str, error: &str| {
             bridge.send(&[("type", "wordcraft:openFailed".into()), ("name", name.into()), ("error", error.into())]);
         }));
-        // Anything else that would download goes to the parent too.
-        let bridge = self.clone();
-        let handed = host_saves.clone();
-        services.download = Some(Box::new(move |name: &str, bytes: &[u8]| {
-            let name = bridge.post_save(name, bytes, false)?;
-            // //// Neoffice — as above.
-            handed.handed(&name);
-            Ok(())
-        }));
-        // //// Neoffice — `services.async_saves` stays the app's: upstream's bridge clears it (no save finishes later), ours
-        // finishes each save when the parent answers it.
         let bridge = self.clone();
         let reported: Rc<Cell<Option<bool>>> = Rc::default();
         services.on_dirty = Some(Box::new(move |dirty: bool| {
@@ -140,8 +134,6 @@ impl Bridge {
                 reported.set(Some(dirty));
             }
         }));
-        // //// Neoffice — the shell settles the parent's late answers with it (`host_saves`).
-        host_saves
     }
 
     /// `?author=`: the host's name for the user signs comments and tracked changes.
@@ -256,4 +248,78 @@ fn bytes(data: &JsValue) -> Option<Vec<u8>> {
         return None;
     }
     if let Some(array) = bytes.dyn_ref::<js_sys::Uint8Array>() { Some(array.to_vec()) } else { Some(js_sys::Uint8Array::new(&bytes).to_vec()) }
+}
+
+/// The files of a hosted editor: reads go to the browser's files; a save, and every file that would be downloaded, goes to
+/// the page.
+// //// Neoffice — as upstream's `HostedFiles`, but a save stays unanswered until the page says how storing it went
+// (`HostSaves`): upstream's says "saved" as soon as the file is handed over.
+pub struct HostedFiles {
+    inner: Arc<BrowserFiles>,
+    saves: HostSaves,
+}
+
+impl HostedFiles {
+    /// Hosted files over the browser's; `saves` is what the bridge hears the page's answers with.
+    pub fn new(inner: Arc<BrowserFiles>, saves: HostSaves) -> Self {
+        Self { inner, saves }
+    }
+}
+
+impl Files for HostedFiles {
+    fn pick(&self, request: PickRequest) -> PickId {
+        self.inner.pick(request)
+    }
+
+    fn take_answer(&self, id: PickId) -> Option<Picked> {
+        self.saves.take(id).or_else(|| self.inner.take_answer(id))
+    }
+
+    fn forget(&self, id: PickId) {
+        if !self.saves.forget(id) {
+            self.inner.forget(id);
+        }
+    }
+
+    fn pending_pick(&self) -> Option<PendingPick> {
+        self.inner.pending_pick()
+    }
+
+    fn read(&self, path: &Path) -> Result<Vec<u8>, FileError> {
+        self.inner.read(path)
+    }
+
+    fn write(&self, path: &Path, bytes: &[u8], intent: WriteIntent) -> Result<bool, FileError> {
+        self.inner.write(path, bytes, intent)
+    }
+
+    fn last_folder(&self, purpose: &str) -> Option<PathBuf> {
+        self.inner.last_folder(purpose)
+    }
+
+    fn save(&self, request: PickRequest, bytes: Vec<u8>) -> PickId {
+        let name = request.file_name.clone().unwrap_or_else(|| DEFAULT_NAME.to_string());
+        // The browser's files own the id space: a Folder pick opens no picker there and only yields an id, released and
+        // reused for this save.
+        let id = self.inner.pick(PickRequest::folder("hosted-save"));
+        self.inner.forget(id);
+        let sent = BRIDGE.with(|b| match b.borrow().as_ref() {
+            Some(bridge) => bridge.post_save(&name, &bytes, request.save_as),
+            None => Err("no hosting page".to_string()),
+        });
+        match sent {
+            Ok(name) => self.saves.handed(id, &name, request.save_as),
+            Err(error) => self.saves.failed(id, error),
+        }
+        id
+    }
+
+    /// The page opens the documents. A picture, a font or a recipient list is still picked in the browser.
+    fn can_pick(&self) -> bool {
+        self.inner.can_pick()
+    }
+
+    fn browser_saves(&self) -> bool {
+        true
+    }
 }
