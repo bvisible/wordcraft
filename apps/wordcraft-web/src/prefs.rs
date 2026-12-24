@@ -2,7 +2,10 @@
 //! file (theme, interface size, recent symbols, editing options…), kept by the settings store in the
 //! browser's `localStorage`. A value stored by an earlier build under `wordcraft.ui` is imported once.
 
+// //// Neoffice — only `open` uses them now (see `HostAuthor`), and it is the browser's.
+#[cfg(target_arch = "wasm32")]
 use craft::settings::SharedSettings;
+#[cfg(target_arch = "wasm32")]
 use wordcraft_ui_egui::prefs::Prefs;
 
 /// Opens the settings store over the browser's `localStorage`. Changes are written at once on the
