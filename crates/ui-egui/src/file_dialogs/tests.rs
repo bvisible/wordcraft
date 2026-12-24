@@ -1646,6 +1646,23 @@ fn in_the_browser_an_embedded_file_is_downloaded() {
     assert_eq!(a.session.dirty, dirty);
 }
 
+// //// Neoffice — the print page's PDF in a browser (`print_pdf_dialog`).
+/// In the browser, File › Print › Save these pages as PDF hands over the chosen pages, and leaves the document as it was.
+#[test]
+fn in_the_browser_the_printed_pages_go_out_as_a_pdf() {
+    let files = Arc::new(ScriptedFiles::answering([Picked::Saved { path: PathBuf::from("report.pdf"), file_type: None }]).in_browser());
+    let mut a = app_over(&files, wordcraft_doc::Document::new());
+    a.session.path = Some("report.docx".into());
+    let dirty = a.session.dirty;
+    a.print_pdf_dialog();
+    let sent = files.file(std::path::Path::new("report.pdf")).expect("a file goes out");
+    assert!(sent.starts_with(b"%PDF-"));
+    assert!(!request(&files, 0).save_as, "a copy, not the document's new file");
+    a.settle_saves();
+    assert_eq!(a.session.path.as_deref(), Some(std::path::Path::new("report.docx")), "the document keeps its file");
+    assert_eq!(a.session.dirty, dirty);
+}
+
 /// #8823 review: a host page takes a copy sent under the document's own name as a Save of the
 /// document, so an embedded file named like the document goes out under another name.
 #[test]

@@ -283,8 +283,8 @@ const DISCORD_ICON: CustomVariant = CustomVariant::new::<IconButtonStyleKey>("wo
 fn trailing(app: &mut WordApp, ui: &mut Ui, step: usize) -> Option<egui::Rect> {
     let mut rects = vec![super::search::show(app, ui, step >= 2)];
     // //// Neoffice — Nora's button, where the page offers her (nora_pane.rs).
-    let height = rects.first().map_or(0.0, |search| search.height());
-    rects.extend(crate::nora_pane::top_button(app, ui, step >= 1, height));
+    let search = rects.first().copied();
+    rects.extend(crate::nora_pane::top_button(app, ui, step >= 1, search));
     // //// Neoffice — no community button when the hosting page hides the community links.
     if app.ui.show_discord && app.community_links() {
         let tip = TooltipSpec::new(tl!("Join the ArtCraft community on Discord").to_string());

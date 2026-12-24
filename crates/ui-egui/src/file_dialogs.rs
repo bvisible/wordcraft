@@ -843,6 +843,19 @@ impl WordApp {
                 return;
             }
         };
+        // //// Neoffice — a browser has no dialog to ask where: the chosen pages go out as a copy, as an embedded object's file does.
+        // Upstream asked all the same, the browser refused, and the button did nothing.
+        if self.browser_saves() {
+            match self.session.print_pdf(&settings) {
+                Ok((bytes, _)) => self.save_embedded_file_dialog(wordcraft_engine::cmd::objects::EmbeddedFile {
+                    part: String::new(),
+                    name,
+                    bytes: std::sync::Arc::new(bytes),
+                }),
+                Err(error) => self.status(error.to_string()),
+            }
+            return;
+        }
         let req = PickRequest::save("export").file_name(name).suggested_extension("pdf").filter(tl!("PDF"), &["pdf"]);
         let _ = self.ask_file(req, AfterPick::PrintPdf { settings });
     }

@@ -46,6 +46,8 @@ impl HostAuthor {
     pub fn stored_author(&self, stored: Option<&str>) -> Option<&str> {
         (stored == Some(self.host.as_str())).then_some(self.own.as_str())
     }
+    // //// Neoffice — upstream's `keep_own_author`, which put the name back in the store after each save, is gone: the app never hands
+    // the host's name over (`Services::stored_author`).
 }
 
 #[cfg(test)]
@@ -58,6 +60,7 @@ mod tests {
     /// chooses is.
     #[test]
     fn host_author_is_not_stored() {
+        // //// Neoffice — no store here: see above.
         let rule = HostAuthor::new("rob", "Grace Hopper").unwrap();
         assert_eq!(rule.stored_author(Some("rob")), Some("Grace Hopper"));
         assert_eq!(rule.stored_author(Some("Rob Hones")), None);
