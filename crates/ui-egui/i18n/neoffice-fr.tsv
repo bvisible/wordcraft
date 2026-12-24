@@ -1,0 +1,825 @@
+# //// Neoffice — added file (no upstream equivalent): the French of the interface strings craft-i18n has no row for yet.
+# The format is craft-i18n's (context, English, French, a tab between them); build.rs adds these rows to its shared French catalog,
+# where the interface framework finds its own words too. A row craft-i18n gains wins over ours: to remove once upstream has them all.
+	(cycles)	(cycle)
+	(default)	(par défaut)
+	(modified)	(modifié)
+	+ Group	+ Groupe
+	+ Rule	+ Règle
+	1.5 lines	1,5 ligne
+	<<Selection in document>>	<<Sélection dans le document>>
+	[ ] needs at least one character	[ ] exige au moins un caractère
+	A ( needs a closing )	Une ( exige une ) fermante
+	A ) has no ( before it	Une ) n'a pas de ( avant elle
+	A [ needs a closing ]	Un [ exige un ] fermant
+	A \\ must be followed by a character it can escape	Un \\ doit être suivi d'un caractère qu'il peut échapper
+	A custom-word dictionary file (.dic or plain text) used in conjunction with the main dictionary. Empty uses custom-dictionary.txt.	Fichier de dictionnaire personnel (.dic ou texte brut) utilisé en complément du dictionnaire principal. Vide : utilise custom-dictionary.txt.
+	A group name must be a word, used once	Un nom de groupe doit être un mot, utilisé une seule fois
+	A preset with this name already exists.	Un préréglage portant ce nom existe déjà.
+	A range of a [ ] class must go up, as in [a-z]	Une plage d'une classe [ ] doit être croissante, comme dans [a-z]
+	A repeat count is a number, a number and a comma, or two numbers with the first not above the second	Un nombre de répétitions est un nombre, un nombre suivi d'une virgule, ou deux nombres dont le premier n'est pas supérieur au second
+	A set with this name exists	Un jeu portant ce nom existe déjà
+	A window for “{name}” could not be opened, so that document has no window.	Une fenêtre pour « {name} » n'a pas pu être ouverte : ce document n'a donc pas de fenêtre.
+	Accept All Changes and Stop Tracking	Accepter toutes les modifications et arrêter le suivi
+	Accept and Go to Conflict	Accepter et aller au conflit
+	Accept and Move to Next	Accepter et passer au suivant
+	Accepted	Acceptée
+	access was denied	l'accès a été refusé
+	Accessibility findings	Constats d'accessibilité
+	Add a reply	Ajouter une réponse
+	Add a rule (⌥-click: a group)	Ajouter une règle (⌥-clic : un groupe)
+	Add Open Files	Ajouter les fichiers ouverts
+	Add the files to load	Ajoutez les fichiers à charger
+	Address part	Élément d'adresse
+	Address parts	Éléments d'adresse
+	Adjust spaces when pasting after punctuation	Ajuster les espaces lors du collage après une ponctuation
+	After	Après
+	After text	Après le texte
+	Agents can't open or save files: there is no agent folder. Choose one below.	Les agents ne peuvent pas ouvrir ni enregistrer de fichiers : il n'y a aucun dossier d'agent. Choisissez-en un ci-dessous.
+	Agents can't open or save files: {error}	Les agents ne peuvent pas ouvrir ni enregistrer de fichiers : {error}
+	AI apps on this computer connect through `wordcraft-cli mcp` given WordCraft's agent folders as its roots (Documents/ArtCraft/Agents/WordCraft, unless WordCraft's settings file names others), and open and save files only there.	Les applications d'IA de cet ordinateur se connectent par `wordcraft-cli mcp`, avec les dossiers d'agents de WordCraft comme racines (Documents/ArtCraft/Agents/WordCraft, sauf si le fichier de réglages de WordCraft en désigne d'autres), et n'ouvrent et n'enregistrent des fichiers qu'à cet endroit.
+	Align and distribute	Aligner et répartir
+	all	toutes les
+	All Classes	Toutes les classes
+	All Scripts	Tous les systèmes d'écriture
+	An export is still in progress. Try again when it finishes.	Une exportation est encore en cours. Réessayez lorsqu'elle sera terminée.
+	An opening brace needs a closing brace	Une accolade ouvrante exige une accolade fermante
+	An opening bracket needs a closing bracket	Un crochet ouvrant exige un crochet fermant
+	and	et
+	Animation effects are turned off because the window is drawn using software rendering.	Les effets d'animation sont désactivés parce que la fenêtre est dessinée par rendu logiciel.
+	any	au moins une des
+	Any Kind	Tous types
+	Any Number of Characters	N'importe quel nombre de caractères
+	Any Single Character	N'importe quel caractère
+	Applies the next time WordCraft starts.	S'applique au prochain démarrage de WordCraft.
+	Apply the mask to the layer before removing it?	Appliquer le masque au calque avant de le supprimer ?
+	Apply to All	Appliquer à tout
+	Apply to the whole document	Appliquer à tout le document
+	Approximated	Approximatif
+	Around	Autour
+	artboard, canvas	plan de travail, zone de dessin
+	Assign to Selected	Affecter à la sélection
+	At	De
+	Auto-Collapse Iconic Panels	Réduire automatiquement les panneaux iconiques
+	Automatically as you type	Automatiquement pendant la frappe
+	Back	Retour
+	Back-references (\\1) work in Replace with, not in Find what	Les références arrières (\\1) fonctionnent dans Remplacer par, pas dans Rechercher
+	Back-references and look-around are not supported	Les références arrières et les assertions anticipées ne sont pas prises en charge
+	background, bg	arrière-plan, fond
+	Bar Tab	Taquet barre
+	Based on:	Basé sur :
+	Before	Avant
+	Before text	Avant le texte
+	Blackletter	Gothique
+	Booklets: duplex on the short edge. Blank pages are added at the end.	Livrets : recto verso sur le petit côté. Des pages vierges sont ajoutées à la fin.
+	Bookmark:	Signet :
+	Bottom edge	Bord inférieur
+	Bottom left	En bas à gauche
+	Bottom left corner	Coin inférieur gauche
+	Bottom right	En bas à droite
+	Bottom right corner	Coin inférieur droit
+	Built-in sets cannot be changed	Les jeux intégrés ne peuvent pas être modifiés
+	Bullet character	Caractère de puce
+	By	De
+	Cancel Import	Annuler l'importation
+	Cancel printing	Annuler l'impression
+	Cancellation could not be confirmed here. The printer driver may still be processing the job. If it appears in the system's print queue, cancel it there.	L'annulation n'a pas pu être confirmée ici. Le pilote de l'imprimante peut encore traiter le travail. S'il apparaît dans la file d'impression du système, annulez-le là.
+	Cancelled	Annulée
+	Cap type	Type d'extrémité
+	Caps Lock	Verr. Maj.
+	Caps Only	Capitales uniquement
+	Case	Casse
+	Case-sensitive	Respecter la casse
+	Center Tab	Taquet centré
+	center, centre	centrer, centre
+	Centimetres	Centimètres
+	Change to Level {n}	Passer au niveau {n}
+	Change view	Modifier l'affichage
+	Changed	Modifiés
+	character read as the key that types it on a French keyboard	caractère lu comme la touche qui le saisit sur un clavier français
+	Characters per line	Caractères par ligne
+	Chart data	Données du graphique
+	Chart types	Types de graphique
+	Check box	Case à cocher
+	Check for\nUpdates…	Rechercher des\nmises à jour…
+	Check your browser for the font download page.	Consultez la page de téléchargement des polices dans votre navigateur.
+	Checked	Cochés
+	Checkmark	Coche
+	Choose a command…	Choisir une commande…
+	Choose a folder to load	Choisissez un dossier à charger
+	Choose a paper size from the selected printer.	Choisissez un format de papier dans l'imprimante sélectionnée.
+	Choose a workspace	Choisissez un espace de travail
+	Choose an app to open the file with.	Choisissez une application pour ouvrir le fichier.
+	Choose Color…	Choisir une couleur…
+	Choose date	Choisir une date
+	Choose item	Choisir un élément
+	Citation Provider	Fournisseur de citations
+	Clear Highlighting	Effacer le surlignage
+	Clear search	Effacer la recherche
+	Clear Similar Fonts	Effacer les polices similaires
+	Click a key to see its shortcuts	Cliquez sur une touche pour voir ses raccourcis
+	Click and drag left to zoom out or right to zoom in continuously.	Cliquez et faites glisser vers la gauche pour dézoomer ou vers la droite pour zoomer en continu.
+	Click to sort.	Cliquez pour trier.
+	Clipped to the layer below	Découpé sur le calque inférieur
+	Close Document	Fermer le document
+	Close panel window	Fermer la fenêtre du panneau
+	Close Tab Group	Fermer le groupe d'onglets
+	Close\nOutline View	Fermer le\nmode Plan
+	Collapse (Alt-click: all groups)	Réduire (Alt-clic : tous les groupes)
+	Collapse all pages	Réduire toutes les pages
+	Collapse Class and Tag List	Réduire la liste des classes et des étiquettes
+	Collapse column to icons	Réduire la colonne aux icônes
+	Collapse to Icons	Réduire aux icônes
+	Collapse {row}	Réduire {row}
+	Color Models	Modèles de couleurs
+	Color Picker (Background Color)	Sélecteur de couleurs (couleur d'arrière-plan)
+	Color Picker (Foreground Color)	Sélecteur de couleurs (couleur de premier plan)
+	color, colour	couleur, colour
+	Column divider	Séparateur de colonne
+	Comment edits paused. Reopen the comment with the draft.	Modifications du commentaire suspendues. Rouvrez le commentaire avec le brouillon.
+	Comment on: {text}	Commentaire sur : {text}
+	Completed	Terminée
+	Confirm	Confirmer
+	Conflicts	Conflits
+	Connection sites	Points de connexion
+	Content controls	Contrôles de contenu
+	Context Menu	Menu contextuel
+	Context:	Contexte :
+	Contextual	Contextuel
+	Continue in Background	Continuer en arrière-plan
+	Control	Contrôle
+	Convert Indents to Spaces	Convertir les retraits en espaces
+	Convert Line Breaks to Paragraphs	Convertir les sauts de ligne en paragraphes
+	Convert Spaces to Indentation	Convertir les espaces en retrait
+	Copy Report	Copier le rapport
+	Copy text	Copier le texte
+	Could not open printer properties: {error}	Impossible d'ouvrir les propriétés de l'imprimante : {error}
+	Could not save the preferences: {error}	Impossible d'enregistrer les préférences : {error}
+	Couldn't make a copy to open: {error}	Impossible de créer une copie à ouvrir : {error}
+	Couldn't show the app chooser ({error}). Use Save As instead.	Impossible d'afficher le sélecteur d'applications ({error}). Utilisez plutôt Enregistrer sous.
+	Create New Document from Current State	Créer un nouveau document à partir de l'état actuel
+	Create New Snapshot	Créer un nouvel instantané
+	Create new style (from the selected type)	Créer un style (à partir du type sélectionné)
+	Created	Créés
+	Crop corner, bottom left	Coin de rognage, en bas à gauche
+	Crop corner, bottom right	Coin de rognage, en bas à droite
+	Crop corner, top left	Coin de rognage, en haut à gauche
+	Crop corner, top right	Coin de rognage, en haut à droite
+	Crop edge, bottom	Bord de rognage, en bas
+	Crop edge, left	Bord de rognage, à gauche
+	Crop edge, right	Bord de rognage, à droite
+	Crop edge, top	Bord de rognage, en haut
+	Crop frame	Cadre de rognage
+	Cross-reference text:	Texte du renvoi :
+	current	actuelle
+	Current shortcuts	Raccourcis actuels
+	Current shortcuts:	Raccourcis actuels :
+	Current Tool	Outil actuel
+	Currently assigned to:	Actuellement affecté à :
+	Custom Properties	Propriétés personnalisées
+	Damaged file	Fichier endommagé
+	Dash type	Type de tiret
+	Decibels	Décibels
+	Decimal Tab	Taquet décimal
+	Decorative	Décorative
+	Default (field language)	Par défaut (langue du champ)
+	Default font	Police par défaut
+	Default format saved.	Format par défaut enregistré.
+	Default local file location:	Emplacement local par défaut des fichiers :
+	Defaults	Valeurs par défaut
+	Define New Bullet…	Définir une nouvelle puce…
+	Degrees	Degrés
+	Delete All Comments in Document	Supprimer tous les commentaires du document
+	Delete All Resolved Comments	Supprimer tous les commentaires résolus
+	Delete Current State	Supprimer l'état actuel
+	Delete mask	Supprimer le masque
+	Delete Previous Sentence	Supprimer la phrase précédente
+	Delete stop	Supprimer le point de dégradé
+	Delete style	Supprimer le style
+	Delete the vector mask?	Supprimer le masque vectoriel ?
+	Delete vector mask	Supprimer le masque vectoriel
+	Density:	Densité :
+	Detail pane size	Taille du volet de détail
+	Dictionary file:	Fichier de dictionnaire :
+	Discard recovery copy	Abandonner la copie de récupération
+	Discretionary	Facultatif
+	Display server:	Serveur d'affichage :
+	Document Dimensions	Dimensions du document
+	Document Fonts	Polices du document
+	Document preview	Aperçu du document
+	Document Profile	Profil du document
+	Document Setup	Configuration du document
+	Document Sizes	Dimensions du document
+	Document Tabs	Onglets de document
+	Don't Replace	Ne pas remplacer
+	Don't show again	Ne plus afficher
+	Don't show this again	Ne plus afficher ce message
+	Download the font. If it comes as a .zip file, unpack it.	Téléchargez la police. Si elle est fournie sous forme de fichier .zip, décompressez-le.
+	Downloading {name}	Téléchargement de {name}
+	Drag its edge to resize it.	Faites glisser son bord pour la redimensionner.
+	Drag to move the column.	Faites glisser pour déplacer la colonne.
+	Duplicate style	Dupliquer le style
+	duplicate, clone	dupliquer, cloner
+	E-mail Address	Adresse de messagerie
+	E-mail address:	Adresse de messagerie :
+	East Asian	Asie orientale
+	Edit Hyperlink	Modifier le lien hypertexte
+	Efficiency	Efficacité
+	Embedded file	Fichier intégré
+	Emphasis Mark	Marque d'accentuation
+	Empty	Vide
+	empty shortcut	raccourci vide
+	End	Fin
+	Endnote Mark	Marque de note de fin
+	Equation frame	Cadre de l'équation
+	Equation options	Options de l'équation
+	Escape	Échap
+	Exit Focus	Quitter le mode Focus
+	Exit Focus (Esc)	Quitter le mode Focus (Échap)
+	Expand (Alt-click: all groups)	Développer (Alt-clic : tous les groupes)
+	Expand all pages	Développer toutes les pages
+	Expand column	Développer la colonne
+	Expand Panels	Développer les panneaux
+	Expand Selection	Étendre la sélection
+	Expand {row}	Développer {row}
+	Export copy	Exporter une copie
+	Export radio choices	Exporter les boutons d'option
+	eyedropper, dropper	pipette, compte-gouttes
+	Facing Pages	Pages en vis-à-vis
+	Feet	Pieds
+	Feet & Inches	Pieds et pouces
+	Field Code	Code de champ
+	Field codes	Codes de champ
+	Field shows	Le champ affiche
+	Figures	Chiffres
+	File changed	Fichier modifié
+	Files you open show here.	Les fichiers que vous ouvrez s'affichent ici.
+	Fill Screen	Remplir l'écran
+	Filter by class	Filtrer par classe
+	Filter comments	Filtrer les commentaires
+	Filter:	Filtre :
+	Find options	Options de recherche
+	Find text	Rechercher du texte
+	Find whole words only	Rechercher les mots entiers uniquement
+	First Line Indent	Retrait de première ligne
+	Fit Screen	Ajuster à l'écran
+	Fixed Keys	Touches fixes
+	Fixed Ratio	Proportions fixes
+	Fixed Size	Taille fixe
+	Folder unavailable	Dossier indisponible
+	Font information is loading.	Les informations sur la police se chargent.
+	Font Preview Size	Taille de l'aperçu des polices
+	Font Technology	Technologie de police
+	font, typeface	police, caractère
+	Fonts come with licence terms. Read the publisher's terms on the download page: following them is up to you.	Les polices sont assorties de conditions de licence. Lisez les conditions de l'éditeur sur la page de téléchargement : leur respect vous incombe.
+	Footer Margin	Marge de pied de page
+	Footnote Mark	Marque de note de bas de page
+	Frames	Images
+	Frames and effects	Cadres et effets
+	Frames/Second	Images/seconde
+	Get the Missing Fonts	Obtenir les polices manquantes
+	Get the Missing Fonts…	Obtenir les polices manquantes…
+	Give this command the shortcut you pressed	Attribuer à cette commande le raccourci que vous avez saisi
+	Go to Conflict	Aller au conflit
+	gray, grey	gris, grey
+	grayscale, greyscale	niveaux de gris, greyscale
+	Grid View	Affichage en grille
+	Gujarati	Goujarati
+	Gutter	Marge de reliure
+	Ha	ha
+	Handwritten	Manuscrite
+	Hanging	Suspendu
+	Hardness:	Dureté :
+	Header Margin	Marge d'en-tête
+	Heavy	Très gras
+	Hex color	Couleur hexadécimale
+	Hidden text is not shown unless you display it.	Le texte masqué n'est pas affiché, sauf si vous l'affichez.
+	Hide bar	Masquer la barre
+	Hide Font Classes	Masquer les classes de police
+	Hide password	Masquer le mot de passe
+	Hide styles	Masquer les styles
+	Highlight All	Tout surligner
+	Highlight click	Surligner le clic
+	Highlighter off	Surligneur désactivé
+	Highlighter off: {error}	Surligneur désactivé : {error}
+	Historical	Historique
+	History Brush Source	Source du pinceau historique
+	Hold	Maintien
+	Hold delay (seconds):	Délai de maintien (secondes) :
+	Hold Shortcuts	Raccourcis maintenus
+	Horizontal guide	Repère horizontal
+	Horizontal ruler	Règle horizontale
+	Horizontal scroll bar	Barre de défilement horizontale
+	Hunspell .aff and .dic files here (pl_PL, pt_BR, it_IT, hr_HR, tr_TR) are used before the system's.\nAn installed Language pack is used after this folder.	Les fichiers Hunspell .aff et .dic de ce dossier (pl_PL, pt_BR, it_IT, hr_HR, tr_TR) sont utilisés avant ceux du système.\nUn pack de langue installé est utilisé après ce dossier.
+	Hyphens	Traits d'union
+	If you have the font file, add it with Add Font… at the end of this list.	Si vous avez le fichier de la police, ajoutez-le avec Ajouter une police… à la fin de cette liste.
+	image, picture, photo, img, bitmap	image, photo, illustration, img, bitmap
+	Import as New Set	Importer comme nouveau jeu
+	Imported	Importé
+	in a context that is not imported	dans un contexte non importé
+	Include	Inclure
+	Indent from left	Retrait à gauche
+	Indic fonts	Polices indiennes
+	Insert Blank Paragraphs Between	Insérer des paragraphes vides entre
+	Inserted	Insertion
+	Install Language Pack	Installer un pack de langue
+	Inverse	Inversé
+	Is set	Est défini
+	Item Color	Couleur de l'élément
+	Its licence limits who may use it: read the terms first.	Sa licence limite les personnes autorisées à l'utiliser : lisez d'abord les conditions.
+	Just now	À l'instant
+	Justify low	Justification basse
+	Keep Both	Conserver les deux
+	key sequences are not supported	les séquences de touches ne sont pas prises en charge
+	Keyboard	Clavier
+	Keyboard Shortcuts (JSON)	Raccourcis clavier (JSON)
+	Keyboard: US	Clavier : US
+	Keyboard: US (macOS)	Clavier : US (macOS)
+	Keys	Touches
+	Language data	Données de langue
+	Language Packs	Packs de langues
+	Language packs aren't offered by the page that hosts this editor.	Les packs de langues ne sont pas proposés par la page qui héberge cet éditeur.
+	Languages	Langues
+	Larger Thumbnails	Miniatures plus grandes
+	Lasso selection	Sélection au lasso
+	Last Opened	Dernière ouverture
+	Layer Count	Nombre de calques
+	Layout & Properties	Disposition et propriétés
+	Leave both fields empty to remove the password.	Laissez les deux champs vides pour supprimer le mot de passe.
+	Left edge	Bord gauche
+	Left Indent	Retrait gauche
+	Left Tab	Taquet gauche
+	Legal - Half	Legal - moitié
+	Let AI agents use this window	Autoriser les agents IA à utiliser cette fenêtre
+	Letter - Half	Letter - moitié
+	License	Licence
+	Licenses	Licences
+	Lines per page	Lignes par page
+	Lines/Centimetre	Lignes/centimètre
+	Lines/Inch	Lignes/pouce
+	Lining	Alignés
+	Linux display server	Serveur d'affichage Linux
+	Loading fonts…	Chargement des polices…
+	Lock {row}	Verrouiller {row}
+	Long edge	Bord long
+	Looking for files…	Recherche de fichiers…
+	Manage presets	Gérer les préréglages
+	Mark the whole document as:	Marquer tout le document comme :
+	Mark with checkmark	Marquer d'une coche
+	Marked	Marqué
+	Match	Respecter
+	Match Case	Respecter la casse
+	Matched without change	Reconnu sans modification
+	Maximize Frame	Agrandir le cadre
+	Measurement Scale	Échelle de mesure
+	Menu bar	Barre de menus
+	Metres	Mètres
+	Millimetres	Millimètres
+	Milliseconds	Millisecondes
+	Missing fonts	Polices manquantes
+	Missing Fonts	Polices manquantes
+	Mixed	Mixte
+	Modifier on	Modificateur activé
+	Monospace	Chasse fixe
+	More ({row})	Plus ({row})
+	More actions	Autres actions
+	more than one command fits	plusieurs commandes correspondent
+	Mouse wheel scroll speed:	Vitesse de défilement de la molette :
+	Move bar	Déplacer la barre
+	Move Panel To	Déplacer le panneau vers
+	Move panel window	Déplacer la fenêtre du panneau
+	Move to	Déplacer vers
+	Navigation views	Vues de navigation
+	new	nouvelle
+	New color	Nouvelle couleur
+	New Set…	Nouveau jeu…
+	Next Screen	Écran suivant
+	Next sheet	Feuille suivante
+	No color	Aucune couleur
+	no command has this name	aucune commande ne porte ce nom
+	No comments match.	Aucun commentaire ne correspond.
+	No comments yet.	Aucun commentaire pour l'instant.
+	No equivalent	Aucun équivalent
+	No errors	Aucune erreur
+	No favorite fonts yet: click the star beside a font to add it.	Aucune police favorite pour l'instant : cliquez sur l'étoile à côté d'une police pour l'ajouter.
+	No file picker is available here.	Aucun sélecteur de fichiers n'est disponible ici.
+	No files	Aucun fichier
+	No findings	Aucun constat
+	No history	Aucun historique
+	No Indic preset	Aucun préréglage indien
+	No line	Aucune ligne
+	No matches	Aucun résultat
+	No matches found.	Aucune correspondance trouvée.
+	No matching settings	Aucun réglage correspondant
+	No modifier	Aucun modificateur
+	No pages	Aucune page
+	No presets	Aucun préréglage
+	No presets match	Aucun préréglage ne correspond
+	No presets of this type.	Aucun préréglage de ce type.
+	No printers match.	Aucune imprimante ne correspond.
+	No properties	Aucune propriété
+	No sheets	Aucune feuille
+	No similar fonts: the current font doesn't say what it looks like.	Aucune police similaire : la police actuelle ne dit pas à quoi elle ressemble.
+	none	aucune des
+	None of the fonts this document is missing can be downloaded free of charge from their publisher.	Aucune des polices manquantes de ce document ne peut être téléchargée gratuitement auprès de son éditeur.
+	Not a hex color	Ce n'est pas une couleur hexadécimale
+	Not a web color: click for the nearest web color	Ce n'est pas une couleur Web : cliquez pour la couleur Web la plus proche
+	Not assigned	Non affecté
+	Not changed	Non modifié
+	Not installed	Non installée
+	Not matched	Non reconnu
+	Not Now	Pas maintenant
+	Not read	Non lu
+	Not set: the system's choice	Non défini : choix du système
+	Nothing before the repeat (*, +, ? or a count)	Rien avant la répétition (*, +, ? ou un nombre)
+	Nothing uses this key	Aucune commande n'utilise cette touche
+	Number of columns	Nombre de colonnes
+	Number of Pages	Nombre de pages
+	Number of rows	Nombre de lignes
+	Number:	Numéro :
+	numeric keypad key read as main key	touche du pavé numérique lue comme touche principale
+	Object frame	Cadre de l'objet
+	of the following rules:	règles suivantes :
+	Old menu keys	Anciennes touches de menu
+	Oldstyle	Elzéviriens
+	On X11, the touchpad follows the mouse wheel speed.	Sous X11, le pavé tactile suit la vitesse de la molette.
+	On: words pasted right after . ! or ? get the missing space in front of them. Turn it off to paste code, addresses or data exactly as copied.	Activé : les mots collés juste après . ! ou ? reçoivent l'espace manquant devant eux. Désactivez-le pour coller du code, des adresses ou des données exactement tels qu'ils ont été copiés.
+	only a command of the other kind fits (tool or menu command)	seule une commande de l'autre type correspond (outil ou commande de menu)
+	Only you can change these settings: a click or key an automation client sends doesn't count.	Vous seul pouvez modifier ces réglages : un clic ou une touche envoyé par un client d'automatisation ne compte pas.
+	opacity, transparency	opacité, transparence
+	Open Anyway	Ouvrir quand même
+	Open path	Tracé ouvert
+	Open With shows your system's list of apps to choose from. Save As saves a copy.	Ouvrir avec affiche la liste des applications du système. Enregistrer sous enregistre une copie.
+	Open With…	Ouvrir avec…
+	Open, and Save As for a document you have not saved yet, start in this folder.	Ouvrir, et Enregistrer sous pour un document pas encore enregistré, commencent dans ce dossier.
+	Opening embedded files isn't available on this system yet. Save a copy instead.	L'ouverture des fichiers intégrés n'est pas encore disponible sur ce système. Enregistrez plutôt une copie.
+	Opening embedded files isn't available on this system yet. You can save a copy.	L'ouverture des fichiers intégrés n'est pas encore disponible sur ce système. Vous pouvez enregistrer une copie.
+	Or install it for every app: copy the font files to the .local/share/fonts folder in your home folder, then restart WordCraft.	Ou installez-la pour toutes les applications : copiez les fichiers de police dans le dossier .local/share/fonts de votre dossier personnel, puis redémarrez WordCraft.
+	Or install it for every app: double-click each font file and choose Install in Font Book, then restart WordCraft.	Ou installez-la pour toutes les applications : double-cliquez sur chaque fichier de police et choisissez Installer dans Livre des polices, puis redémarrez WordCraft.
+	Or install it for every app: select the font files, right-click and choose Install, then restart WordCraft.	Ou installez-la pour toutes les applications : sélectionnez les fichiers de police, faites un clic droit et choisissez Installer, puis redémarrez WordCraft.
+	Order	Ordre
+	Out of gamut for printing: click for the nearest printable color	Hors gamme pour l'impression : cliquez pour la couleur imprimable la plus proche
+	Outline edges	Contour des bords
+	Own name and code	Nom et code de la langue
+	Page text	Texte de la page
+	Pages per sheet	Pages par feuille
+	Pane options	Options du volet
+	Panel Menu	Menu du panneau
+	Panel or context	Volet ou contexte
+	Paper size	Format du papier
+	Part of	Fait partie de
+	Password required	Mot de passe requis
+	Password strength	Robustesse du mot de passe
+	Password-protected	Protégé par mot de passe
+	Paste as Nested Table	Coller comme tableau imbriqué
+	Pasteboard	Zone hors page
+	Per Inch	Par pouce
+	Permissions password	Mot de passe des autorisations
+	Pick a date	Choisir une date
+	Pick a template on the desktop app	Choisissez un modèle dans l'application de bureau
+	Pick an annotation tool, or type above.	Choisissez un outil d'annotation ou saisissez du texte ci-dessus.
+	Pick by	Choisir par
+	Pick the font files:	Choisissez les fichiers de police :
+	picked	sélectionné
+	Picked objects	Objets sélectionnés
+	Picture border	Bordure de l'image
+	Picture part	Partie de l'image
+	Picture source	Source de l'image
+	Pin bar position	Épingler la position de la barre
+	Pin Folder…	Épingler le dossier…
+	Pin the folders you open often.	Épinglez les dossiers que vous ouvrez souvent.
+	Pinned folder	Dossier épinglé
+	Pinned Folders	Dossiers épinglés
+	Pixels/Centimetre	Pixels/centimètre
+	Pixels/Inch	Pixels/pouce
+	Post	Publier
+	Preferences can't be saved	Les préférences ne peuvent pas être enregistrées
+	Preferences saved	Préférences enregistrées
+	preferences, settings, prefs	préférences, réglages, prefs
+	Preferred width	Largeur préférée
+	Preset actions	Actions prédéfinies
+	Preset menu	Menu des préréglages
+	Preset name	Nom du préréglage
+	Preset Type	Type de préréglage
+	Press a key without modifiers	Appuyez sur une touche sans modificateur
+	Press a shortcut briefly to run its regular assignment. Hold the shortcut to run its Hold assignment.	Appuyez brièvement sur un raccourci pour lancer son affectation normale. Maintenez le raccourci enfoncé pour lancer son affectation « Maintien ».
+	press keys	appuyez sur des touches
+	Prev	Préc.
+	Preview failed	Échec de l'aperçu
+	Preview unavailable	Aperçu indisponible
+	Previous Screen	Écran précédent
+	Previous sheet	Feuille précédente
+	Print in grayscale	Imprimer en niveaux de gris
+	Print Settings…	Paramètres d'impression…
+	Printer Properties…	Propriétés de l'imprimante…
+	Printing cancelled. Nothing was sent to the printer.	Impression annulée. Rien n'a été envoyé à l'imprimante.
+	Properties…	Propriétés…
+	Provider	Fournisseur
+	Put the caret in a table first.	Placez d'abord le curseur dans un tableau.
+	Radio choice	Bouton d'option
+	Radio choices will become locked labels in the Word copy.	Les boutons d'option deviendront des libellés verrouillés dans la copie Word.
+	Re-type Password	Ressaisir le mot de passe
+	Reading Page Color	Couleur de page du mode Lecture
+	Recent file	Fichier récent
+	Recipients	Destinataires
+	Reclaim	Libérer
+	Reclaim temporary save backups	Libérer les sauvegardes temporaires
+	Reclaim temporary save backups?	Libérer l'espace des sauvegardes temporaires ?
+	Record	Enregistrement
+	Record a key	Enregistrer une touche
+	Recording	Enregistrement
+	Records	Enregistrements
+	Recover Unsaved Work	Récupérer les travaux non enregistrés
+	Redefine style by current selection	Redéfinir le style d'après la sélection actuelle
+	Reference point	Point de référence
+	reflect, flip	refléter, retourner
+	Reject All Changes and Stop Tracking	Refuser toutes les modifications et arrêter le suivi
+	Reject and Move to Next	Refuser et passer au suivant
+	rejected	refusé
+	Rejected	Rejetée
+	Remove checkmark	Retirer la coche
+	Remove Language Pack	Supprimer le pack de langue
+	Remove Line Breaks	Supprimer les sauts de ligne
+	Remove Link	Supprimer le lien
+	Remove stop	Supprimer le point de dégradé
+	Remove this group	Supprimer ce groupe
+	Remove this rule	Supprimer cette règle
+	remove, delete, erase, clear	supprimer, effacer, gommer, vider
+	Removed {count} documents from the recent list	{count} documents retirés de la liste des documents récents
+	Removed {name} from the recent list	{name} retiré de la liste des documents récents
+	Rendering preview	Rendu de l'aperçu
+	Rendering…	Rendu en cours…
+	Reopen this comment to recover its draft.	Rouvrez ce commentaire pour récupérer son brouillon.
+	Repeated word	Mot répété
+	Replace & Find	Remplacer et rechercher
+	Replace file	Remplacer le fichier
+	Replace Fonts	Remplacer les polices
+	Replace it with this document, or cancel and use Save As to keep both.	Remplacez-le par ce document, ou annulez et utilisez Enregistrer sous pour conserver les deux.
+	Replace With	Remplacer par
+	Replace…	Remplacer…
+	reserved by the system	réservé par le système
+	Reset All	Tout réinitialiser
+	Reset bar position	Rétablir la position de la barre
+	Reset Columns	Réinitialiser les colonnes
+	Reset Section	Réinitialiser la section
+	Reset to default	Rétablir la valeur par défaut
+	Reset View	Rétablir la vue
+	Reset Zero Point	Rétablir le point zéro
+	Resize Windows to Fit	Redimensionner les fenêtres pour les ajuster
+	Restore current color	Rétablir la couleur actuelle
+	Restore every default shortcut in this set?	Rétablir tous les raccourcis par défaut de ce jeu ?
+	Restore Frame	Restaurer le cadre
+	Revert Set	Rétablir le jeu
+	Ribbon menu	Menu du ruban
+	Right edge	Bord droit
+	Right Indent	Retrait droit
+	Right Tab	Taquet droit
+	rotate, turn, spin	pivoter, tourner, faire tourner
+	Rotation Angle	Angle de rotation
+	Rotation compass	Boussole de rotation
+	Row height is	La hauteur de ligne est
+	Ruler origin	Origine de la règle
+	Ruler units	Unités de la règle
+	Sample	Exemple
+	Sample color from the screen	Prélever une couleur à l'écran
+	Sample Text	Texte d'exemple
+	Sans Serif	Sans empattement
+	Save as New Preset…	Enregistrer comme nouveau préréglage…
+	Save as ODT to keep the radio groups editable.	Enregistrez en ODT pour conserver les groupes de boutons d'option modifiables.
+	Saved {path}	Enregistré : {path}
+	Scale Font Sizes	Mettre à l'échelle les tailles de police
+	scale, resize	échelle, redimensionner
+	Scratch Sizes	Tailles des zones de travail
+	Screen only. Document backgrounds, printing and exports keep their colours. Dark page and explicit Read Mode colours take precedence.	À l'écran uniquement. Les arrière-plans des documents, l'impression et les exportations conservent leurs couleurs. Les couleurs de page sombre et du mode Lecture explicites ont la priorité.
+	Screen only. Subpixel smoothing makes the edges of page text finer sideways, with faint colour in them, and takes longer to draw. Printing and exports are unchanged.	À l'écran uniquement. Le lissage sous-pixel affine latéralement les bords du texte de page, avec une légère couleur, et prend plus de temps à dessiner. L'impression et les exportations ne changent pas.
+	Screen Paper Color	Couleur du papier à l'écran
+	Screen paper color:	Couleur du papier à l'écran :
+	Screen Text Smoothing	Lissage du texte à l'écran
+	Screen text smoothing:	Lissage du texte à l'écran :
+	ScreenTip:	Info-bulle :
+	Scroll all open document windows when using the hand tool	Faire défiler toutes les fenêtres de document ouvertes lors de l'utilisation de l'outil Main
+	Scroll All Windows	Faire défiler toutes les fenêtres
+	Scroll bars	Barres de défilement
+	Scroll down	Défiler vers le bas
+	Scroll left	Défiler vers la gauche
+	Scroll right	Défiler vers la droite
+	Scroll up	Défiler vers le haut
+	Scrolling	Défilement
+	Scrubby Zoom	Zoom glissé
+	Seafoam	Vert d'eau
+	Search and select fonts	Rechercher et sélectionner des polices
+	Search by key	Rechercher par touche
+	Search commands	Rechercher des commandes
+	Search commands, tools and panels…	Rechercher des commandes, outils et panneaux…
+	Search comments	Rechercher dans les commentaires
+	Search entries	Rechercher des entrées
+	Search menus	Rechercher dans les menus
+	Search printers	Rechercher des imprimantes
+	Search settings	Rechercher dans les réglages
+	Seconds	Secondes
+	Section direction	Sens de la section
+	Select a command first	Sélectionnez d'abord une commande
+	Select a command to see and change its shortcuts	Sélectionnez une commande pour voir et modifier ses raccourcis
+	Select a shape, text box or drawing canvas to format it.	Sélectionnez une forme, une zone de texte ou une zone de dessin pour la mettre en forme.
+	Select Canvas Member	Sélectionner un élément de la zone de dessin
+	Selected stop	Point sélectionné
+	Separate text with	Séparer le texte par
+	Sepia	Sépia
+	Serif	Avec empattements
+	set in Print Settings…	défini dans Paramètres d'impression…
+	Set name:	Nom du jeu :
+	Set Password	Définir le mot de passe
+	Set status	Définir l'état
+	Set the colors in the Text Pane to use custom colors.	Définissez les couleurs dans le volet Texte pour utiliser des couleurs personnalisées.
+	set your name in File › Options	définissez votre nom dans Fichier › Options
+	Set {row} as History Brush Source	Définir {row} comme source du pinceau historique
+	Setup…	Configuration…
+	Several descriptions	Plusieurs descriptions
+	Shades of gray	Nuances de gris
+	Shape color	Couleur de la forme
+	Shares a shortcut with another command	Partage un raccourci avec une autre commande
+	Sheet {page} of {pages}	Feuille {page} sur {pages}
+	Sheets	Feuilles
+	Short edge	Bord court
+	Show all	Tout afficher
+	Show favorite fonts	Afficher les polices favorites
+	Show Font Classes	Afficher les classes de police
+	Show in one column	Afficher sur une colonne
+	Show in two columns	Afficher sur deux colonnes
+	Show less	Afficher moins
+	Show more	Afficher plus
+	Show password	Afficher le mot de passe
+	Show replace	Afficher le remplacement
+	Show similar fonts	Afficher les polices similaires
+	Show styles	Afficher les styles
+	Show the whole path	Afficher tout le chemin
+	Show Variable Fonts	Afficher les polices variables
+	Show variable fonts	Afficher les polices variables
+	Show {row}	Afficher {row}
+	Shown as {fonts} · {publisher}	Affichée comme {fonts} · {publisher}
+	Similar fonts	Polices similaires
+	Skip Tour	Passer la visite
+	Skipped	Ignoré
+	Slab Serif	Empattements rectangulaires
+	Slider	Curseur
+	Smaller Thumbnails	Miniatures plus petites
+	Solid line	Ligne continue
+	Some preferences were reset	Certaines préférences ont été réinitialisées
+	Sort By Name	Trier par nom
+	Spacing after	Espacement après
+	Spacing before	Espacement avant
+	Specify height	Spécifier la hauteur
+	Standard colors	Couleurs standard
+	Start	Point de départ
+	Status bar	Barre d'état
+	Status bar count:	Compteur de la barre d'état :
+	Status count	Compteur d'état
+	Still rendering…	Rendu toujours en cours…
+	Stop color	Couleur du point de dégradé
+	Stop recording first	Arrêtez d'abord l'enregistrement
+	Strict Export Report	Rapport d'exportation strict
+	Style Color	Couleur du style
+	Style Options…	Options de style…
+	Style Sets	Jeux de styles
+	Styles Pane Position	Position du volet Styles
+	Subject:	Objet :
+	Success	Réussi
+	Summarize…	Résumer…
+	Swaps height and width	Permute la hauteur et la largeur
+	Swatch library	Bibliothèque de nuanciers
+	swatch, palette	nuancier, palette
+	Symbol…	Symbole…
+	Table direction	Sens du tableau
+	Table gridlines	Quadrillage du tableau
+	Table Row Border	Bordure de ligne de tableau
+	Table styles are edited from Table Design.	Les styles de tableau se modifient depuis Création de tableau.
+	Take It	Prendre ce raccourci
+	taken by a later entry	repris par une entrée ultérieure
+	Taken from other commands	Repris d'autres commandes
+	Task Panes	Volets des tâches
+	Tell me when a document's missing fonts can be downloaded	Me prévenir lorsque les polices manquantes d'un document peuvent être téléchargées
+	Telugu	Télougou
+	Template	Modèle
+	Text box frame	Cadre de zone de texte
+	Text cursor	Curseur de texte
+	Text direction	Sens du texte
+	Text in a missing font is shown in another font, so it may not look as it was written. The downloads are free of charge.	Le texte écrit dans une police manquante s'affiche dans une autre police : il peut ne pas ressembler à ce qui a été écrit. Les téléchargements sont gratuits.
+	Text wrapping	Habillage du texte
+	text, type	texte, saisie
+	That is an open document. Choose another name for the embedded file.	Ce document est ouvert. Choisissez un autre nom pour le fichier intégré.
+	That password is not correct.	Ce mot de passe n'est pas correct.
+	That place is no longer in the document.	Cet emplacement ne figure plus dans le document.
+	The app	L'application
+	The comment was removed. Its draft could not be saved.	Le commentaire a été supprimé. Son brouillon n'a pas pu être enregistré.
+	The document changed while the file dialog was open.	Le document a changé pendant que la boîte de dialogue de fichier était ouverte.
+	The document changed. Choose Export again to confirm the current document.	Le document a changé. Choisissez de nouveau Exporter pour confirmer le document actuel.
+	The driver did not return settings for the selected printer.	Le pilote n'a pas renvoyé de réglages pour l'imprimante sélectionnée.
+	The expression is too big	L'expression est trop grande
+	The file is larger than a keyboard shortcut set can be.	Le fichier est plus grand qu'un jeu de raccourcis clavier ne peut l'être.
+	The file is missing	Le fichier est introuvable
+	The file is too large	Le fichier est trop volumineux
+	the file system reported an error	le système de fichiers a signalé une erreur
+	the file was not found	le fichier est introuvable
+	The font list is ready.	La liste des polices est prête.
+	The name is empty, too long or has control characters	Le nom est vide, trop long ou contient des caractères de contrôle
+	The picture could not be made	L'image n'a pas pu être créée
+	The picture could not be read	L'image n'a pas pu être lue
+	The picture on the clipboard couldn't be read: {error}	L'image du Presse-papiers n'a pas pu être lue : {error}
+	The preview could not be drawn	L'aperçu n'a pas pu être dessiné
+	the scope is unknown	le contexte est inconnu
+	the scope name is not valid	le nom du contexte n'est pas valide
+	The selection changed before the embedded file could be saved. Select the object and try again.	La sélection a changé avant que le fichier intégré puisse être enregistré. Sélectionnez l'objet et réessayez.
+	The set was not found	Le jeu est introuvable
+	the set's shortcuts could not be added	les raccourcis du jeu n'ont pas pu être ajoutés
+	the shortcut has no key	le raccourci n'a aucune touche
+	the shortcut is too long	le raccourci est trop long
+	The shortcuts changed. Try the replacement again.	Les raccourcis ont changé. Essayez de nouveau le remplacement.
+	the shortcuts could not be removed	les raccourcis n'ont pas pu être supprimés
+	The thumbnail could not be made	La miniature n'a pas pu être créée
+	Then add it to WordCraft	Ajoutez-la ensuite à WordCraft
+	There are too many sets	Il y a trop de jeux
+	These settings aren't available yet.	Ces réglages ne sont pas encore disponibles.
+	These settings can't be applied yet.	Ces réglages ne peuvent pas encore être appliqués.
+	This command is unknown	Cette commande est inconnue
+	This comment is resolved. Reopen it to save the draft.	Ce commentaire est résolu. Rouvrez-le pour enregistrer le brouillon.
+	This document has content Markdown can't hold. Changing the text here removes it; one Undo afterwards brings it back.	Ce document contient des éléments que le Markdown ne peut pas conserver. Modifier le texte ici les supprime ; une annulation ensuite les rétablit.
+	This flag is not supported	Cet indicateur n'est pas pris en charge
+	This is not a craft-keymap file	Ce fichier n'est pas un fichier craft-keymap
+	This is not a shortcut set file	Ce fichier n'est pas un fichier de jeu de raccourcis
+	This is not a valid regular expression	Ce n'est pas une expression régulière valide
+	this is not available here	ceci n'est pas disponible ici
+	This kind of file can only be saved, not opened from the document.	Ce type de fichier ne peut qu'être enregistré, et non ouvert depuis le document.
+	This link is not a valid web or email address	Ce lien n'est pas une adresse web ou de messagerie valide
+	This name can't be used.	Ce nom ne peut pas être utilisé.
+	This object holds {name}.	Cet objet contient {name}.
+	This saved text is not a shortcut and is not used.	Ce texte enregistré n'est pas un raccourci et n'est pas utilisé.
+	This wildcard pattern can't be searched for	Ce motif générique ne peut pas être recherché
+	Thumbnail size	Taille des miniatures
+	Times	Fois
+	Timing	Chronométrage
+	Too many shortcuts are assigned	Trop de raccourcis sont affectés
+	Toolbar	Barre d'outils
+	Top edge	Bord supérieur
+	Top left	En haut à gauche
+	Top left corner	Coin supérieur gauche
+	Top right	En haut à droite
+	Top right corner	Coin supérieur droit
+	Touchpad scroll speed:	Vitesse de défilement du pavé tactile :
+	trace, vectorize	tracer, vectoriser
+	Turning object	Rotation de l'objet
+	Two-sided	Recto verso
+	Type a size in any unit, such as 3 cm or 300 px.	Saisissez une taille dans n'importe quelle unité, par exemple 3 cm ou 300 px.
+	Type Password	Saisir le mot de passe
+	Unchecked	Non cochés
+	Undo Changes	Annuler les modifications
+	Unit	Unité
+	unite, combine	unir, combiner
+	Unknown author	Auteur inconnu
+	Unpin	Désépingler
+	Unrated	Non évalué
+	Unreadable	Illisible
+	Update Generated Lists	Mettre à jour les listes générées
+	Updates are off in this window: WordCraft was started with another program's AppImage settings. Start WordCraft from its own menu entry to update it.	Les mises à jour sont désactivées dans cette fenêtre : WordCraft a été lancé avec les réglages AppImage d'un autre programme. Lancez WordCraft depuis son propre élément de menu pour le mettre à jour.
+	Updating preview	Mise à jour de l'aperçu
+	US Business Card	Carte de visite US
+	Use a key combination with Ctrl, Alt or a function key.	Utilisez une combinaison de touches avec Ctrl, Alt ou une touche de fonction.
+	Use:	Utiliser :
+	Variable fonts	Polices variables
+	Vertical alignment	Alignement vertical
+	Vertical guide	Repère vertical
+	Vertical ruler	Règle verticale
+	Vertical scroll bar	Barre de défilement verticale
+	Visibility {row}	Visibilité {row}
+	Visible area horizontal position	Position horizontale de la zone visible
+	Visible area vertical position	Position verticale de la zone visible
+	Weak	Faible
+	Whole box	Cadre entier
+	Whole frame	Cadre entier
+	Whole words only	Mots entiers uniquement
+	Will change	Sera modifié
+	With Shortcut	Avec raccourci
+	Word template	Modèle Word
+	Yesterday	Hier
+	You can also right-click the count in the status bar to change it.	Vous pouvez aussi faire un clic droit sur le compteur de la barre d'état pour le modifier.
+	Zoom all open document windows when using the Zoom Tool	Zoomer sur toutes les fenêtres de document ouvertes lors de l'utilisation de l'outil Zoom
+	Zoom All Windows	Zoomer sur toutes les fenêtres
+	Zoom direction	Sens du zoom
+	Zoom to	Zoom sur
+	zoom, magnify	zoom, agrandir
+	{chars} characters	{chars} caractères
+	{chars} characters (no spaces)	{chars} caractères (sans espaces)
+	{count} previous versions kept beside your documents will be deleted permanently. The saved documents themselves are not touched.	{count} versions précédentes conservées à côté de vos documents seront supprimées définitivement. Les documents enregistrés eux-mêmes ne sont pas touchés.
+	{name} (embedded)	{name} (intégré)
+	{n} characters	{n} caractères
+	{n} pt and above	{n} pt et plus
+	{selected} of {chars} characters	{selected} sur {chars} caractères
+	{selected} of {chars} characters (no spaces)	{selected} sur {chars} caractères (sans espaces)
+	{status} (not compared: {items})	{status} (non comparés : {items})
+@plural	{n} day ago|{n} days ago	il y a {n} jour|il y a {n} jours
+@plural	{n} h ago|{n} h ago	il y a {n} h|il y a {n} h
+@plural	{n} hour ago|{n} hours ago	il y a {n} heure|il y a {n} heures
+@plural	{n} min ago|{n} min ago	il y a {n} min|il y a {n} min
+@plural	{n} minute ago|{n} minutes ago	il y a {n} minute|il y a {n} minutes
+@plural	{n} missing font can be downloaded|{n} missing fonts can be downloaded	{n} police manquante peut être téléchargée|{n} polices manquantes peuvent être téléchargées
+@plural	{n} month ago|{n} months ago	il y a {n} mois|il y a {n} mois
+@plural	{n} year ago|{n} years ago	il y a {n} an|il y a {n} ans

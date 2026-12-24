@@ -132,6 +132,10 @@ impl WordApp {
         if let Some(catalog) = &self.font_catalog {
             return Arc::clone(catalog);
         }
+        // //// Neoffice — a browser has no thread to scan on and no font folder: without this the font box of v0.22.0 stays on
+        // « Loading fonts… », closed, for good.
+        #[cfg(target_arch = "wasm32")]
+        super::web_catalog::follow_the_app(Catalog::global());
         Arc::clone(Catalog::global())
     }
 

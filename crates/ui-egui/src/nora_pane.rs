@@ -243,13 +243,17 @@ fn let_go(app: &mut WordApp) {
 /// page offers Nora (craft-nora-ui `launcher::button`, NeoMail's « Ask Nora »): a click opens or closes the pane on the
 /// same conversation, and the person's choice is remembered in the browser. Lit while the pane is open.
 ///
-/// Gives back where it stands, for the title bar's own layout.
-pub fn top_button(app: &mut WordApp, ui: &mut Ui) -> Option<egui::Rect> {
+/// `compact` is the title bar's word: her sphere alone, where the window is narrow (the bar measures its own room, and the
+/// row the button stands in says nothing of it). `height` is the row's, in whose middle the pill stands. Gives back where it
+/// stands, for the title bar's own layout.
+pub fn top_button(app: &mut WordApp, ui: &mut Ui, compact: bool, height: f32) -> Option<egui::Rect> {
     app.services.nora_http.as_ref()?;
     let words = LauncherWords { label: tl!("Ask Nora").to_string(), tip: tl!("Nora, the Neoffice assistant").to_string() };
     let open = app.ui.nora_pane;
-    ui.add_space(8.0);
-    let response = craft_nora_ui::launcher::button(ui, &words, open);
+    let width = if compact { craft_nora_ui::launcher::PILL_HEIGHT } else { craft_nora_ui::launcher::full_width(ui, &words) };
+    let size = egui::vec2(width, height.max(craft_nora_ui::launcher::PILL_HEIGHT));
+    let middle = egui::Layout::left_to_right(egui::Align::Center);
+    let response = ui.allocate_ui_with_layout(size, middle, |ui| craft_nora_ui::launcher::button_sized(ui, &words, open, compact)).inner;
     response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, open, &words.label));
     if response.clicked() && app.run("ui.nora", json!({"value": !open})).is_ok() {
         remember(!open);

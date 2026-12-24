@@ -191,6 +191,22 @@ impl FontDb {
         added
     }
 
+    // //// Neoffice — for the browser's font list (`ui-egui/src/widgets/web_catalog.rs`), which has no font folder to scan.
+    /// The font files the loaded faces outside the program come from, each once: the fonts the person added or loaded from
+    /// the computer, and those of the documents opened.
+    pub fn added_files(&self) -> Vec<Arc<Vec<u8>>> {
+        let mut files: Vec<Arc<Vec<u8>>> = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        for face in self.read_faces().iter() {
+            if let FontBytes::Owned(data) = &face.bytes
+                && seen.insert(Arc::as_ptr(data))
+            {
+                files.push(Arc::clone(data));
+            }
+        }
+        files
+    }
+
     /// Catalog the installed fonts unless that has been done: the first caller scans the font
     /// folders, any other waits for that scan to finish.
     #[cfg(not(target_arch = "wasm32"))]

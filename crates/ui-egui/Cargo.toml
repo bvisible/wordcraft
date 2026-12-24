@@ -82,6 +82,8 @@ craft-ui-test-kit = { workspace = true }
 # //// Neoffice — the Nora panel's microphone pretended outside a browser, for the tests of a pane that gives a dictation up
 # when it closes (nora_pane.rs); a dev-dependency's feature, never a build's.
 craft-nora-ui = { workspace = true, features = ["test-support"] }
+# //// Neoffice — a font database of the program's own fonts, for the test of the browser's font list (widgets/web_catalog.rs).
+wordcraft-fonts = { workspace = true, features = ["test-support"] }
 # Shared test-skip helper under `CRAFT_FONTS_REQUIRED`.
 craft-testkit = { workspace = true }
 # The interface tests' fixture and access tree (`craft::ui::testing`).

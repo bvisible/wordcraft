@@ -87,12 +87,45 @@ fn craft_i18n() -> (String, Vec<std::path::PathBuf>) {
     for (code, shared, app) in entries {
         catalogs.extend(shared.iter().cloned());
         catalogs.push(app.clone());
+        // //// Neoffice — French has our rows after upstream's (`with_our_rows`).
+        let shared = if code == "fr" { with_our_rows(shared, &app) } else { shared };
         // `{:?}` escapes the path (Windows backslashes) as a Rust string literal.
         let shared = shared.map_or_else(|| "\"\"".to_string(), |p| format!("include_str!({p:?})"));
         let _ = writeln!(o, "    ({code:?}, {shared}, include_str!({app:?})),");
     }
     o.push_str("];\n");
     (o, catalogs)
+}
+
+// //// Neoffice — craft-i18n is behind the interface upstream moved to its framework: hundreds of strings, the framework's own among
+// them (a font box, the page setup…), have no French row, and our customers read French. Ours are in `i18n/neoffice-fr.tsv`, and join
+// the shared catalog, where the framework looks its words up too. A row craft-i18n has wins: ours is left out, so nothing is to undo
+// when upstream translates it.
+fn with_our_rows(shared: Option<std::path::PathBuf>, app: &std::path::Path) -> Option<std::path::PathBuf> {
+    let ours = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("i18n/neoffice-fr.tsv");
+    println!("cargo::rerun-if-changed={}", ours.display());
+    let text = |path: &std::path::Path| std::fs::read_to_string(path).unwrap_or_default();
+    let mut merged = shared.as_deref().map(text).unwrap_or_default();
+    if !merged.is_empty() && !merged.ends_with('\n') {
+        merged.push('\n');
+    }
+    let app = text(app);
+    let key = |row: &str| row.rsplit_once('\t').map(|(key, _)| key.to_string());
+    let known: std::collections::HashSet<String> = merged.lines().chain(app.lines()).filter_map(key).collect();
+    for row in text(&ours).lines().filter(|row| !row.starts_with('#')) {
+        if key(row).is_some_and(|key| !known.contains(&key)) {
+            merged.push_str(row);
+            merged.push('\n');
+        }
+    }
+    let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default()).join("fr-common.tsv");
+    match std::fs::write(&out, merged) {
+        Ok(()) => Some(out),
+        Err(e) => {
+            println!("cargo::warning=writing {}: {e}; some of the interface stays in English", out.display());
+            shared
+        }
+    }
 }
 
 /// A locale's code, its `common.tsv` if any, and its app catalog.
