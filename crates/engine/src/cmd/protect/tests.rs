@@ -1167,8 +1167,8 @@ fn a_document_open_for_reading_only_is_read_searched_and_copied_but_never_change
     select(&mut s, "budget");
     s.run("edit.copy", &json!({})).unwrap();
     assert_eq!(s.selected_text(), "budget");
-    assert!(crate::cmd::protect::greyed_out(&s, "format.bold", || crate::cmd::protect::Facts::of(&s)).is_some(), "the ribbon greys it");
-    assert!(crate::cmd::protect::greyed_out(&s, "edit.copy", || crate::cmd::protect::Facts::of(&s)).is_none());
+    assert!(s.why_disabled("format.bold").is_some(), "the ribbon greys it");
+    assert!(s.why_disabled("edit.copy").is_none());
     assert_eq!(s.doc.settings.protection, None, "nothing of it is in the document");
     // The page's next file may be changed again.
     s.view_only = false;
