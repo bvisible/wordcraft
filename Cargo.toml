@@ -43,7 +43,7 @@ wordcraft-pdf = { path = "crates/pdf" }
 # `watts`, `L'ALLEMAGNE` and KEEPCASE-homonym fixes, `km²` and `l'OTAN`, suggestions with an elision to correct, and French spacing checks
 # next to upstream's French grammar. craft-proof depends on no other craft-libs crate, so nothing is duplicated. To follow upstream, merge
 # the revision it pins into the fork and move this one with it; drop the fork's commits when upstream has them.
-wordcraft-proof = { package = "craft-proof", git = "https://github.com/bvisible/craft-libs", rev = "c85df7101fae1efa4b5201bacd2eb69d5d2d4113", version = "=0.1.0" }
+wordcraft-proof = { package = "craft-proof", git = "https://github.com/bvisible/craft-libs", rev = "9b86b0e2324e27e2f9c1caadbe18ad0dff793f95", version = "=0.1.0" }
 craft-font-store = { git = "https://github.com/storytold/craft-libs", rev = "c09cc994ba803972cbf7ae7f0c911035a6f43ce4", version = "=0.1.0" }
 craft-font-catalog = { git = "https://github.com/storytold/craft-libs", rev = "c09cc994ba803972cbf7ae7f0c911035a6f43ce4", version = "=0.1.0" }
 craft-ssip = { git = "https://github.com/storytold/craft-libs", rev = "c09cc994ba803972cbf7ae7f0c911035a6f43ce4", version = "=0.1.0" }
@@ -191,8 +191,10 @@ arboard = { version = "3.7", default-features = false, features = ["wayland-data
 # an app's tests can open the panel's microphone (feature `test-support`, `NoraPanel::dictation_under_way`).
 # //// Neoffice — c85df71 (24.12.2026): the fork's merge of upstream c09cc994, the revision of the framework above; the Nora crates are
 # unchanged since 8fe8f1f. They build with the egui of the framework ([patch.crates-io] below) and do not depend on craft-ui.
-craft-nora = { git = "https://github.com/bvisible/craft-libs", rev = "c85df7101fae1efa4b5201bacd2eb69d5d2d4113" }
-craft-nora-ui = { git = "https://github.com/bvisible/craft-libs", rev = "c85df7101fae1efa4b5201bacd2eb69d5d2d4113" }
+# //// Neoffice — 9b86b0e (26.12.2026): the Undo of the panel stays under the turn that changed something, and an action can say it took
+# back Nora's earlier changes; nothing else of craft-libs changed.
+craft-nora = { git = "https://github.com/bvisible/craft-libs", rev = "9b86b0e2324e27e2f9c1caadbe18ad0dff793f95" }
+craft-nora-ui = { git = "https://github.com/bvisible/craft-libs", rev = "9b86b0e2324e27e2f9c1caadbe18ad0dff793f95" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

@@ -36,6 +36,13 @@ impl WordApp {
     }
 
     fn post_status(&mut self, text: String, ms: f64, tone: Tone) {
+        // //// Neoffice — a change refused in a document open for reading only: said in the person's language, without the
+        // command's name.
+        let text = if text.ends_with(wordcraft_engine::cmd::protect::VIEW_ONLY) {
+            tl!("This document is open for reading only: you can't change it.").to_string()
+        } else {
+            text
+        };
         self.status = Some(Status { text, until: monotonic_ms() + ms, tone });
     }
 

@@ -31,6 +31,7 @@ pub const FRENCH: &[(&str, &str)] = &[
     ("Improve the text", "Améliorer le texte"),
     ("Summarise this document", "Résumer ce document"),
     ("Translate into English", "Traduire en anglais"),
+    ("File it with a customer or a project", "Classer chez un client ou sur un projet"),
     ("Dictate", "Dicter"),
     ("Stop and keep what you said", "Arrêter et garder ce que vous avez dit"),
     ("Writing down what you said…", "Nora écrit ce que vous avez dit…"),
@@ -62,6 +63,8 @@ pub const FRENCH: &[(&str, &str)] = &[
         "{name} ne peut pas être chargé comme liste de destinataires : rien n'a été chargé.",
     ),
     ("This document is opened from the page that hosts the editor.", "Ce document est ouvert depuis la page qui héberge l'éditeur."),
+    // A document the page opened for reading only (German, Italian and Spanish: COMPLETE_CATALOGS).
+    ("This document is open for reading only: you can't change it.", "Ce document est ouvert en lecture seule : vous ne pouvez pas le modifier."),
     (
         "Paste with Ctrl+V (⌘V on a Mac): the browser did not let the editor read the clipboard.",
         "Collez avec Ctrl+V (⌘V sur Mac) : le navigateur n'a pas permis à l'éditeur de lire le presse-papiers.",
@@ -139,7 +142,26 @@ const COMPLETE_CATALOGS: &[(&str, &[(&str, &str)])] = &[
     ("tr", &[("Assistant", "Asistan"), ("Show the Nora assistant pane (experimental)", "Nora asistan bölmesini göster (deneysel)")]),
     ("bg", &[("Assistant", "Асистент"), ("Show the Nora assistant pane (experimental)", "Показване на панела на асистента Nora (експериментално)")]),
     // v0.10.0's audit keeps five more catalogs complete.
-    ("it", &[("Assistant", "Assistente"), ("Show the Nora assistant pane (experimental)", "Mostra il riquadro dell'assistente Nora (sperimentale)")]),
+    (
+        "it",
+        &[
+            ("Assistant", "Assistente"),
+            ("Show the Nora assistant pane (experimental)", "Mostra il riquadro dell'assistente Nora (sperimentale)"),
+            ("This document is open for reading only: you can't change it.", "Questo documento è aperto in sola lettura: non può modificarlo."),
+        ],
+    ),
+    // A document the page opened for reading only, in our other languages.
+    (
+        "de",
+        &[(
+            "This document is open for reading only: you can't change it.",
+            "Dieses Dokument ist nur zum Lesen geöffnet: Sie können es nicht ändern.",
+        )],
+    ),
+    (
+        "es",
+        &[("This document is open for reading only: you can't change it.", "Este documento está abierto solo para lectura: no puede modificarlo.")],
+    ),
     ("sv", &[("Assistant", "Assistent"), ("Show the Nora assistant pane (experimental)", "Visa Nora-assistentpanelen (experimentell)")]),
     ("hr", &[("Assistant", "Asistent"), ("Show the Nora assistant pane (experimental)", "Prikaži okno asistenta Nora (eksperimentalno)")]),
     ("pl", &[("Assistant", "Asystent"), ("Show the Nora assistant pane (experimental)", "Pokaż panel asystenta Nora (eksperymentalny)")]),

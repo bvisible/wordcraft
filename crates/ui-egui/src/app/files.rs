@@ -912,6 +912,8 @@ impl WordApp {
             None => return,
         };
         for (name, bytes) in files {
+            // Said with each file: the next one, sent without it, can be changed again.
+            self.session.view_only = self.services.host_view_only.as_ref().is_some_and(|only| only.load(std::sync::atomic::Ordering::Relaxed));
             self.host_switch_allowed = true;
             let opened = self.run("file.open", json!({"path": name, "data": wordcraft_engine::cmd::insert::base64_encode(&bytes)}));
             self.host_switch_allowed = false;

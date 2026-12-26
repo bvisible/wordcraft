@@ -143,6 +143,7 @@ impl Session {
             untitled,
             made_rev,
             password_rev,
+            view_only: false, // //// Neoffice — see the field.
             protect_facts: std::sync::Mutex::new(None),
             format_state: std::sync::Mutex::new(None),
             text_box_anchor_reads: Arc::default(),

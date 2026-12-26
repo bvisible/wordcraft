@@ -106,6 +106,10 @@ pub struct Services {
     /// Web: set from each file of [`Services::host_inbox`]: the page sent it as an import (`imported`), so that Save writes
     /// a `.docx` under the document's name, as for a `.doc`, once and for all (the document is then that file).
     pub host_import: Option<HostImport>,
+    // //// Neoffice — the hosting page says the person may only read the file it sends: they could type in it, and nothing was kept.
+    /// Web: set from each file of [`Services::host_inbox`]: the page sent it for reading only (`readOnly`), so that the
+    /// document it opens refuses every change (`Session::view_only`).
+    pub host_view_only: Option<HostViewOnly>,
 }
 
 // //// Neoffice — the page's files, delivered asynchronously (`Services::host_inbox`): name and bytes. Upstream's own type of that name
@@ -120,3 +124,5 @@ pub type NoraFile = std::sync::Arc<std::sync::Mutex<Option<(String, Option<Strin
 
 // //// Neoffice — whether the hosting page's last file is an import (`Services::host_import`).
 pub type HostImport = std::sync::Arc<std::sync::atomic::AtomicBool>;
+// //// Neoffice — whether the hosting page's last file is for reading only (`Services::host_view_only`).
+pub type HostViewOnly = std::sync::Arc<std::sync::atomic::AtomicBool>;

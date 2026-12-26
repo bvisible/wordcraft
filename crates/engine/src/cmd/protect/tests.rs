@@ -1141,3 +1141,37 @@ fn typing_boundary_keeps_duplicate_ids_across_stories_and_start_precedence() {
     // A start to the right wins over an end to the left.
     assert_eq!(typing_pos(&s, &Pos::body(0, 3)), Pos::body(0, 6));
 }
+
+// //// Neoffice — `Session::view_only`: the page opened the document for a person who may only read it.
+#[test]
+fn a_document_open_for_reading_only_is_read_searched_and_copied_but_never_changed() {
+    let mut s = Session::new(Document::from_text("The budget of the year.\nIts second line."));
+    s.view_only = true;
+    let before = s.doc.clone();
+    for (id, params) in [
+        ("text.insert", json!({"text": "x"})),
+        ("text.backspace", json!({})),
+        ("format.bold", json!({})),
+        ("edit.paste", json!({"text": "x"})),
+        ("review.restrict", json!({"mode": "readOnly"})),
+        // These say they change nothing, and do.
+        ("insert.editHeader", json!({})),
+        ("styles.apply", json!({"style": "Heading1"})),
+    ] {
+        select(&mut s, "budget");
+        let error = s.run(id, &params).expect_err(id).to_string();
+        assert!(error.contains(VIEW_ONLY), "{id}: {error}");
+        assert!(s.doc.same_content(&before), "{id}");
+        assert!(!s.dirty, "{id}: nothing to save");
+    }
+    select(&mut s, "budget");
+    s.run("edit.copy", &json!({})).unwrap();
+    assert_eq!(s.selected_text(), "budget");
+    assert!(crate::cmd::protect::greyed_out(&s, "format.bold", || crate::cmd::protect::Facts::of(&s)).is_some(), "the ribbon greys it");
+    assert!(crate::cmd::protect::greyed_out(&s, "edit.copy", || crate::cmd::protect::Facts::of(&s)).is_none());
+    assert_eq!(s.doc.settings.protection, None, "nothing of it is in the document");
+    // The page's next file may be changed again.
+    s.view_only = false;
+    s.run("text.insert", &json!({"text": "plan"})).unwrap();
+    assert!(s.doc.plain_text(StoryRef::Body).starts_with("The plan"));
+}

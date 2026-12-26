@@ -14,7 +14,9 @@
 //!   field, `id`: the page's own name for the file (the Drive's file id), which the Nora pane tells Nora with each
 //!   message about that document (`Services::nora_file`); a page that sends none changes nothing. And `imported`
 //!   (`true`): the page keeps this file as it is, so Save writes a `.docx` under the document's name, a new file, as for
-//!   a `.doc`, instead of the opened `.odt` or `.rtf` under its own name (`Services::host_import`).
+//!   a `.doc`, instead of the opened `.odt` or `.rtf` under its own name (`Services::host_import`). And `readOnly` (`true`): the
+//!   person may only read this file, so the document refuses every change; reading, finding, copying, zooming and
+//!   exporting stay (`Services::host_view_only`). A page that does not send it opens a document that can be changed.
 //! - `wordcraft:save` (to the parent): `{ name, saveAs, bytes }` (a transferred `ArrayBuffer`) for
 //!   every file WordCraft would otherwise download. The parent stores it and reports failures
 //!   itself. `saveAs` says whether the file becomes the document's file:
@@ -55,7 +57,7 @@ use wasm_bindgen::JsValue;
 use wasm_bindgen::closure::Closure;
 // //// Neoffice — the tickets of the saves handed to the page, and the page's file named for Nora's pane.
 use wordcraft_ui_egui::host_saves::HostSaves;
-use wordcraft_ui_egui::{HostImport, Inbox, NoraFile, Services, WordApp};
+use wordcraft_ui_egui::{HostImport, HostViewOnly, Inbox, NoraFile, Services, WordApp};
 
 /// The longest user name taken from `?author=`.
 const MAX_AUTHOR_CHARS: usize = 200;
@@ -120,7 +122,10 @@ impl Bridge {
         // //// Neoffice — whether the page sent its file as an import (`Services::host_import`).
         let import = HostImport::default();
         services.host_import = Some(import.clone());
-        self.listen(inbox, file, import, saves, ctx);
+        // //// Neoffice — whether the page sent its file for reading only (`Services::host_view_only`).
+        let view_only = HostViewOnly::default();
+        services.host_view_only = Some(view_only.clone());
+        self.listen(inbox, file, (import, view_only), saves, ctx);
         BRIDGE.with(|b| *b.borrow_mut() = Some(self.clone()));
         // //// Neoffice — the page's file that did not open is said to the page (`Services::host_open_failed`).
         let bridge = self.clone();
@@ -173,8 +178,8 @@ impl Bridge {
     }
 
     /// Hear `wordcraft:open` from the parent and queue the file like a dropped one.
-    // //// Neoffice — and `wordcraft:saved`, its answers to the saves; `import` takes `imported` of each file.
-    fn listen(&self, inbox: Inbox, file: NoraFile, import: HostImport, saves: HostSaves, ctx: egui::Context) {
+    // //// Neoffice — and `wordcraft:saved`, its answers to the saves; `import` takes `imported` of each file, `view_only` its `readOnly`.
+    fn listen(&self, inbox: Inbox, file: NoraFile, (import, view_only): (HostImport, HostViewOnly), saves: HostSaves, ctx: egui::Context) {
         let parent = self.parent.clone();
         let origin = self.origin.clone();
         let on_message = Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |event: web_sys::MessageEvent| {
@@ -190,8 +195,9 @@ impl Bridge {
                     // //// Neoffice — the page's name for the file (the Drive's file id), for Nora's pane.
                     *file.lock().unwrap_or_else(|e| e.into_inner()) = Some((name.clone(), string(&data, "id")));
                     // //// Neoffice — only an explicit `true`: a page that does not know the field changes nothing.
-                    let imported = js_sys::Reflect::get(&data, &JsValue::from_str("imported")).ok().and_then(|v| v.as_bool()) == Some(true);
-                    import.store(imported, std::sync::atomic::Ordering::Relaxed);
+                    let said = |key: &str| js_sys::Reflect::get(&data, &JsValue::from_str(key)).ok().and_then(|v| v.as_bool()) == Some(true);
+                    import.store(said("imported"), std::sync::atomic::Ordering::Relaxed);
+                    view_only.store(said("readOnly"), std::sync::atomic::Ordering::Relaxed);
                     inbox.lock().unwrap_or_else(|e| e.into_inner()).push((name, bytes));
                 }
                 // //// Neoffice — how storing a file went: it ends the ticket of the save (`host_saves`).

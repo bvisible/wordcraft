@@ -302,6 +302,8 @@ impl Session {
             last_highlight: _,
             // Keyed by document id and revision, so one cache serves every document.
             protect_facts: _,
+            // //// Neoffice — set by the host for the file it opens.
+            view_only: _,
             format_state: _,
             text_box_anchor_reads: _,
             text_box_anchor_epoch: _,

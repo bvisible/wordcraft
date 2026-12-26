@@ -290,7 +290,8 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
     let mut outputs = drive(ui.ctx(), &mut app.nora.session);
     outputs.extend(deliver_answers(app));
     app.nora.panel.labels = labels();
-    app.nora.panel.pane_words = pane_words();
+    let filed = named_file(app, &document_name(app)).is_some();
+    app.nora.panel.pane_words = pane_words(filed);
     app.nora.panel.activity_words = activity_words();
     app.nora.panel.voice_words = voice_words();
     app.nora.panel.resume_words = resume_words();
@@ -817,9 +818,14 @@ fn named_file(app: &WordApp, name: &str) -> Option<String> {
     DocumentInfo::file_id(&id?)
 }
 
+/// The document's name as Nora is told it: its file's, or the title it has on screen.
+fn document_name(app: &WordApp) -> String {
+    app.session.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| app.title_stem())
+}
+
 /// Where the user is: the editor, the document's name and page count, and the selected text.
 fn context_of(app: &mut WordApp) -> PageContext {
-    let name = app.session.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| app.title_stem());
+    let name = document_name(app);
     let pages = u32::try_from(app.session.layout().pages.len()).ok();
     let selected = app.session.selected_text();
     let selection = (!selected.is_empty()).then(|| Selection { text: selected.chars().take(MAX_SELECTION_CHARS).collect() });
@@ -850,17 +856,23 @@ fn labels() -> NoraLabels {
 }
 
 /// The close button, the greeting and the ready requests of an empty page, in the interface language.
-fn pane_words() -> PaneWords {
+/// The last request, to file the open file with a customer or a project, is offered only when the page named that file
+/// (`filed`): Nora files what is in the Drive, and without its name the request can only fail.
+fn pane_words(filed: bool) -> PaneWords {
+    let mut suggestions = vec![
+        tl!("Fix the spelling and grammar").to_string(),
+        tl!("Improve the text").to_string(),
+        tl!("Summarise this document").to_string(),
+        tl!("Translate into English").to_string(),
+    ];
+    if filed {
+        suggestions.push(tl!("File it with a customer or a project").to_string());
+    }
     PaneWords {
         close: tl!("Close").to_string(),
         undo_change: tl!("Undo this change").to_string(),
         greeting: tl!("How can I help?").to_string(),
-        suggestions: vec![
-            tl!("Fix the spelling and grammar").to_string(),
-            tl!("Improve the text").to_string(),
-            tl!("Summarise this document").to_string(),
-            tl!("Translate into English").to_string(),
-        ],
+        suggestions,
     }
 }
 
@@ -2316,6 +2328,7 @@ mod tests {
         let name = context_of(&mut a).document.name;
         *file.lock().unwrap() = Some((name.clone(), Some("3fcaa7893c".into())));
         assert_eq!(context_of(&mut a).document.id.as_deref(), Some("3fcaa7893c"));
+        assert!(named_file(&a, &document_name(&a)).is_some());
         let value: Value = serde_json::from_str(&context_of(&mut a).to_json_string()).unwrap();
         assert_eq!(value["document"]["id"], "3fcaa7893c", "{value}");
         *file.lock().unwrap() = Some(("Autre.docx".into(), Some("3fcaa7893c".into())));
@@ -2363,5 +2376,27 @@ mod tests {
         run(&mut a, DocActionKind::SelectText { text: "catalogue".into(), occurrence: 1 }).unwrap();
         run(&mut a, DocActionKind::Execute { command: "format.bold".into(), params: json!({}) }).unwrap();
         assert_eq!(text_of(&mut a), "le catalogue");
+    }
+
+    /// To file the document with a customer or a project is offered when the page named its file, and only then: without
+    /// it Nora has nothing to file. One click asks her, and does nothing else.
+    #[test]
+    fn filing_is_offered_for_a_file_the_page_named() {
+        const REQUEST: &str = "File it with a customer or a project";
+        let file: crate::NoraFile = Arc::default();
+        let (services, outbox, _inbox) = connected();
+        let mut a = app(Services { nora_file: Some(file.clone()), ..services });
+        a.run("ui.nora", json!({"on": true})).unwrap();
+        let mut h = harness(a);
+        h.run_steps(4);
+        assert!(h.query_by_label(REQUEST).is_none(), "no file named");
+        let name = document_name(h.state());
+        *file.lock().unwrap() = Some((name, Some("3fcaa7893c".into())));
+        h.run_steps(4);
+        h.get_by_label(REQUEST).click();
+        h.run_steps(4);
+        let calls = take(&outbox);
+        assert_eq!(calls.len(), 1, "{calls:?}");
+        assert_eq!(calls[0].body["message"], REQUEST);
     }
 }

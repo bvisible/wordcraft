@@ -46,6 +46,12 @@ pub use view::{StylesPaneDock, ViewState};
 /// in when they become active (see [`Session::documents`]).
 pub struct Session {
     pub doc: Document,
+    // //// Neoffice — the page that frames the editor opened the document for a person who may only read it (a file shared
+    // for viewing): upstream has no such state outside Restrict Editing, which is written in the document and can be
+    // stopped by the person. The host sets it as the file opens; nothing of it is in the document.
+    /// The document is open for reading only: every command that would change it is refused
+    /// ([`crate::cmd::protect::VIEW_ONLY`]).
+    pub view_only: bool,
     pub sel: Selection,
     pub view: ViewState,
     /// Formatting picked with a collapsed caret, applied to the next typed text.

@@ -96,7 +96,22 @@ impl Session {
         let document_before = self.document_id;
         let waiting_before = (self.pending.clone(), self.pending_at.clone());
         let sel_before = self.sel.clone();
-        let result = self.run_command(id, params);
+        // //// Neoffice — a document open for reading only: some commands that say they change nothing do (an empty header
+        // made to be edited, Apply Styles, a mail merge started). What they changed is put back, and they are refused.
+        let reading = (self.view_only && self.run_depth == 0)
+            .then(|| (self.document_id, self.doc.clone(), self.sel.clone(), self.history.clone(), self.redo.clone(), self.dirty));
+        let mut result = self.run_command(id, params);
+        if let Some((document, doc, sel, history, redo, dirty)) = reading
+            && self.document_id == document
+        {
+            if !self.doc.same_content(&doc) {
+                (self.doc, self.sel, self.history, self.redo) = (doc, sel, history, redo);
+                self.touch();
+                self.clamp_selection();
+                result = Err(CmdError::Disabled(format!("{id}: {}", crate::cmd::protect::VIEW_ONLY)));
+            }
+            self.dirty = dirty;
+        }
         // A command that moves the selection (a caret or select command, Next Comment, Find…)
         // ends the change Next / Previous Change selected, unless it is that navigation or the
         // Accept or Reject that follows it, which set or end it themselves.

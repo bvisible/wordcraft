@@ -137,7 +137,7 @@ pub use craft_nora::{HttpRequest, HttpResponse};
 pub use host_guard::opens_as_document;
 pub(crate) use host_guard::switches_document;
 // //// Neoffice — the types of the hosting page's services: its files, the one named for Nora, her answers, and an import (`host_import`).
-pub use services::{HostImport, Inbox, NoraFile, NoraInbox};
+pub use services::{HostImport, HostViewOnly, Inbox, NoraFile, NoraInbox};
 pub use state::{AutoSaveBlock, keeps_everything};
 
 /// A status-bar message and when it stops showing.

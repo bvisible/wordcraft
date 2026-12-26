@@ -61,7 +61,7 @@ their own `//// Neoffice — added file` header.
   that change left (`Session::rev`), so it never takes back the person's own work, also after they
   undid Nora's change and typed; an action that changed nothing answers with `"changed": false` and
   leaves nothing for the pane's Undo (craft-nora offers no Undo for it either, from `9d28340` on;
-  `Cargo.toml` pins `c85df71`, the fork's merge of the craft-libs revision upstream's v0.22.0 pins, `c09cc994`; its Nora crates are those of `8fe8f1f`). While Nora works the panel's Send button is a Stop button, and a failure of
+  `Cargo.toml` pins `9b86b0e` (26.12.2026, the panel's Undo) after `c85df71`, the fork's merge of the craft-libs revision upstream's v0.22.0 pins, `c09cc994`; its Nora crates are those of `8fe8f1f`). While Nora works the panel's Send button is a Stop button, and a failure of
   the connection to Nora is said in the interface language (`error_words`, French in `i18n/neoffice.rs`). At the undo limit (500 steps) the pane counts Nora's steps with
   upstream's `Session::undo_mark` (v0.10.0; ours, `undo_pushed`, gave the same count and is gone) and rolls a
   failed action back with `Session::edit_snapshot_whole`, added in `crates/engine/src/session/snapshot.rs` (marked):
@@ -168,7 +168,7 @@ their own `//// Neoffice — added file` header.
 - **French spelling, redone on upstream's `craft-proof`** (2026-11-12): upstream moved `crates/proof` out of the repository (v0.15.0) into
   craft-libs' `craft-proof`, and made French a downloaded Language pack (`fr.tar.zst`); a browser build can neither read a folder nor
   download. Our `crates/proof` is gone (the merge took upstream's deletion, our `fr/` module with it), and French is rebuilt on the new crate:
-  **`craft-proof` comes from Neoffice's craft-libs fork** (`Cargo.toml`, `wordcraft-proof`, revision `c85df71` since 2026-12-24: `c09cc994`,
+  **`craft-proof` comes from Neoffice's craft-libs fork** (`Cargo.toml`, `wordcraft-proof`, revision `9b86b0e`, whose `craft-proof` is that of `c85df71`, since 2026-12-24: `c09cc994`,
   the craft-libs revision this release pins, which has upstream's own French grammar and suggestions, merged with our generic commits described in
   that fork's `NEOFFICE_FORK_MARKERS.md`; before, `ffba833` on upstream's `d73e274`). Its French messages write French typography (`Mot répété : « a »` with no-break spaces, `french_cases.rs`). dictionaries a program carries inside itself
   (`craft_proof::embedded::embed_dictionary`), the affix engine's `watts`, `L'ALLEMAGNE` and KEEPCASE-homonym fixes (`Bit`, `Bar`), `km²` and
@@ -249,6 +249,13 @@ their own `//// Neoffice — added file` header.
   - File › Print › « Save these pages as PDF » hands the pages over in a browser (upstream asks where to save, which a browser cannot do);
   - the browser build is compiled for size (`neoffice-web.yml`): upstream's code doubled between v0.19.1 and v0.22.0.
   New upstream workflows (`nightly*.yml`, `cache-prune.yml`, `notify-services.yml`) are disabled on this fork, like its others.
+
+- **A document open for reading only** (26.12.2026): the page that frames the editor sends `readOnly: true` with a file the person may only
+  view, and the editor refuses every change; reading, finding, copying, zooming and exporting stay. Before, they could type, and nothing
+  was kept. In the engine: `crates/engine/src/session.rs` (`Session::view_only`), `cmd/protect.rs` (`VIEW_ONLY`, `view_only_refuses`) and `session/run.rs`; upstream only refuses changes under Restrict Editing, which is written in the document and which the person can stop. The commands that say they change nothing and do (an empty header made to be edited, Apply Styles, a mail merge) are put back once they have run. The Markdown source text is put back too (`md_source.rs`).
+  In the window: `Services::host_view_only`, `crates/ui-egui/src/app/files.rs`, `app/frame.rs` (the sentence of the status bar). Tests: `cmd/protect/tests.rs`, `host_guard.rs`.
+- **A ready request to file the document** with a customer or a project, last on Nora's empty page, only when the page named the file
+  (`pane_words` of `crates/ui-egui/src/nora_pane.rs`, 26.12.2026).
 
 ## Files that cannot carry a comment
 

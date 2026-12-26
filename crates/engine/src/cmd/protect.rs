@@ -225,6 +225,17 @@ const CONTROL_INSERTS: [&str; 9] = [
     "developer.repeatingSection",
 ];
 
+// //// Neoffice — a document the hosting page opened for a person who may only read it (`Session::view_only`): refused as
+// upstream refuses a read-only protected document, without a protection in the document's settings (a copy saved from here
+// is an ordinary document) and without a Stop Protection to lift it.
+/// Why a command that changes the document is refused while it is open for reading only.
+pub const VIEW_ONLY: &str = "this document is open for reading only";
+
+/// Whether `id` is refused because the document is open for reading only.
+fn view_only_refuses(s: &Session, id: &str, params: &Value) -> bool {
+    s.view_only && (id == "review.restrict" || !always_allowed(id, params))
+}
+
 /// Commands always allowed in a protected document: protection itself, undo, and the file
 /// commands that don't change the open document. A `file.*` command that does change it is
 /// checked like any other, so the protection holds for it too: the privacy options and the
@@ -263,6 +274,10 @@ pub(crate) fn check_user_name(s: &Session) -> Result<(), CmdError> {
 /// document has one. (`file.versions` is a pure command, so `check_before` doesn't see it; the
 /// command checks this itself — see [`check_version_restore`].)
 pub(crate) fn check_version_restore(s: &Session) -> Result<(), CmdError> {
+    // //// Neoffice — see `VIEW_ONLY`.
+    if s.view_only {
+        return Err(CmdError::Disabled(format!("file.versions: {VIEW_ONLY}")));
+    }
     if enforced(&s.doc) {
         return Err(CmdError::Disabled("file.versions: stop protection before restoring a version".into()));
     }
@@ -292,6 +307,10 @@ impl Facts {
 /// filled in. A document that is read only (or open to comments only) with no exception the
 /// author may edit takes no other edits at all.
 pub(crate) fn greyed_out(s: &Session, id: &str, facts: impl FnOnce() -> Facts) -> Option<&'static str> {
+    // //// Neoffice — see `VIEW_ONLY`.
+    if view_only_refuses(s, id, &Value::Null) {
+        return Some(VIEW_ONLY);
+    }
     let mode = s.doc.settings.protection.as_deref()?;
     if always_allowed(id, &Value::Null) {
         return None;
@@ -328,6 +347,10 @@ pub(crate) fn greyed_out(s: &Session, id: &str, facts: impl FnOnce() -> Facts) -
 /// lets it run as long as it only changes the exceptions (checked afterwards with
 /// [`outside_unchanged`]).
 pub(crate) fn check_before(s: &Session, id: &str, params: &Value) -> Result<bool, CmdError> {
+    // //// Neoffice — see `VIEW_ONLY`.
+    if view_only_refuses(s, id, params) {
+        return Err(CmdError::Disabled(format!("{id}: {VIEW_ONLY}")));
+    }
     let Some(mode) = s.doc.settings.protection.as_deref() else { return Ok(false) };
     if always_allowed(id, params) {
         return Ok(false);

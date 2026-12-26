@@ -41,6 +41,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
     let mut changed = false;
     let mut refused = false;
     let mut focus_pending = false;
+    let mut view_only = false; // //// Neoffice — see `kept`.
     {
         let Some(src) = app.session.md_source.as_mut() else { return };
         let mut entering = std::mem::take(&mut src.place_caret);
@@ -56,6 +57,8 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
             )
             .show(ui);
         }
+        // //// Neoffice — the field has no read-only state: in a document open for reading only its text is put back below.
+        let kept = app.session.view_only.then(|| src.text.clone());
         // The caret this pass began with, for the refusal below.
         let caret_before = src.caret;
         // A multi-line field: Enter breaks lines, and it holds no character limit. Tab types a tab, which
@@ -70,7 +73,12 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
             .id_salt(("md-source", app.md_source_visit))
             .show(ui);
         // The field limits by characters and the engine's limit is in bytes, so the refusal is ours.
-        if src.text.len() > max {
+        // //// Neoffice — `kept`, see above.
+        if let Some(kept) = kept {
+            view_only = src.text != kept;
+            src.caret = src.caret.min(kept.len());
+            src.text = kept;
+        } else if src.text.len() > max {
             match text_before_pass(&out.events) {
                 Some(before) => src.text.clone_from(before),
                 None => {
@@ -95,6 +103,10 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
     }
     if focus_pending && let Some(src) = app.session.md_source.as_mut() {
         src.place_caret = true;
+    }
+    // //// Neoffice — see `kept`.
+    if view_only {
+        app.status(wordcraft_engine::cmd::protect::VIEW_ONLY);
     }
     if refused {
         app.status(tl!("Markdown Source takes up to 2 MB of text"));

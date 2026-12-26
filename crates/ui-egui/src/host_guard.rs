@@ -473,4 +473,28 @@ mod tests {
             assert!(!opens_as_document(name), "{name}");
         }
     }
+
+    // //// Neoffice — Services::host_view_only: a file the page sends for reading only, then one it does not.
+    #[test]
+    fn a_file_the_page_sends_for_reading_only_cannot_be_changed() {
+        let (mut a, _inbox, host_inbox) = hosted("Vide");
+        let only = crate::HostViewOnly::default();
+        a.services.host_view_only = Some(only.clone());
+        only.store(true, std::sync::atomic::Ordering::Relaxed);
+        host_inbox.lock().unwrap().push(("Page.txt".into(), b"Le texte de la page.\n".to_vec()));
+        a.drain_inbox();
+        let text = |a: &WordApp| a.session.doc.plain_text(wordcraft_doc::StoryRef::Body);
+        assert!(text(&a).starts_with("Le texte de la page."));
+        let _ = a.run("text.insert", json!({"text": "Perdu "}));
+        assert!(text(&a).starts_with("Le texte de la page."), "{}", text(&a));
+        assert!(!a.session.dirty);
+        a.status(format!("text.insert: {}", wordcraft_engine::cmd::protect::VIEW_ONLY));
+        let said = a.status.as_ref().map(|s| s.text.clone()).unwrap_or_default();
+        assert!(!said.contains("text.insert") && !said.is_empty(), "{said}");
+        only.store(false, std::sync::atomic::Ordering::Relaxed);
+        host_inbox.lock().unwrap().push(("Autre.txt".into(), b"Un autre texte.\n".to_vec()));
+        a.drain_inbox();
+        a.run("text.insert", json!({"text": "Et "})).unwrap();
+        assert!(text(&a).starts_with("Et Un autre texte."), "{}", text(&a));
+    }
 }
