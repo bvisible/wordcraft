@@ -2386,9 +2386,10 @@ mod tests {
         let file: crate::NoraFile = Arc::default();
         let (services, outbox, _inbox) = connected();
         let mut a = app(Services { nora_file: Some(file.clone()), ..services });
-        a.run("ui.nora", json!({"on": true})).unwrap();
+        a.run("ui.nora", json!({"value": true})).unwrap();
         let mut h = harness(a);
         h.run_steps(4);
+        assert!(h.query_by_label("Summarise this document").is_some(), "the empty pane is on screen");
         assert!(h.query_by_label(REQUEST).is_none(), "no file named");
         let name = document_name(h.state());
         *file.lock().unwrap() = Some((name, Some("3fcaa7893c".into())));
