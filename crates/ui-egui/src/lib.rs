@@ -504,6 +504,8 @@ pub struct WordApp {
     // read has arrived (crate::browser_clipboard).
     browser_paste: Option<browser_clipboard::Pending>,
     browser_paste_running: bool,
+    // //// Neoffice — a Paste a text field waits for, in the browser (`browser_clipboard::answer_request`).
+    field_paste: Option<browser_clipboard::FieldPaste>,
     /// The text of the browser's paste event in the frame last begun (`browser_clipboard::note_paste_event`).
     paste_event_text: Option<String>,
     /// The font database's [`generation`](wordcraft_fonts::FontDb::generation) last seen: when

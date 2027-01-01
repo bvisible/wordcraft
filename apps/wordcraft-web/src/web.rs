@@ -305,6 +305,8 @@ impl eframe::App for WebShell {
         embed::before_input(ctx, |out| self.app.frame_input(out));
         // //// Neoffice — Ctrl+Shift+V's text, which the interface drops with the paste event (browser_clipboard.rs).
         wordcraft_ui_egui::browser_clipboard::note_paste_event(&mut self.app, &raw.events);
+        // //// Neoffice — what the browser read for the Paste of a text field's menu (browser_clipboard.rs).
+        wordcraft_ui_egui::browser_clipboard::take_field_paste(&mut self.app, ctx, &mut raw.events);
     }
 
     /// Draws the app.

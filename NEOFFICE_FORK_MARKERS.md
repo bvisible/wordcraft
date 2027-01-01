@@ -200,6 +200,13 @@ their own `//// Neoffice — added file` header.
   the paste to the event (since v0.22.0 upstream's framework does it for Mod+V, `browser_clipboard::left_to_the_event` for Mod+Shift+V); with the
   canvas unfocused, where no paste event is taken, the key still reads. Its tests are in
   `keys/tests.rs` (marked).
+  The icon of the ribbon's Paste, its key tip and the Paste of a field's own menu (2027-01-01): while the page or a field has the keyboard,
+  upstream's framework asks the platform for the clipboard (`ViewportCommand::RequestPaste`), which eframe's web runner drops: the click did
+  nothing. `browser_clipboard::answer_request` (called at the end of `WordApp::ui`) answers it with our read, and
+  `browser_clipboard::take_field_paste` (called in the web shell's `raw_input_hook`) gives a field its text as a paste event. To be taken out
+  when eframe's web runner answers `RequestPaste`.
+- **The count of the Navigation pane's results** in the interface's language (`i18n::results_found`, 01.01.2027): upstream writes it in
+  English (`panes/nav.rs`).
 
 - **No link to the editor of origin, and no link in the editor's place** (2026-12-01): About has no link to upstream's site or its source on
   GitHub, hosted or not (`about_info_for` in `crates/ui-egui/src/credits.rs`, marked; a test in `host_guard.rs`); the licence line keeps

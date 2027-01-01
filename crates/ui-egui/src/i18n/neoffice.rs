@@ -411,6 +411,20 @@ const LANGUAGE_NAMES_WORDS: &[(&str, [&str; 3])] = &[
     ("it", ["Spagnolo (America Latina)", "Spagnolo (Uruguay)", "Francese (Svizzera)"]),
 ];
 
+/// How many results the Navigation pane's search found: upstream's words in English, and in the other languages the word its
+/// Results tab already has, then the count, so that no catalog needs a new row.
+pub fn results_found(count: usize) -> String {
+    found_in(super::current(), count)
+}
+
+fn found_in(lang: Lang, count: usize) -> String {
+    match lang.code() {
+        "en" => format!("{count} results"),
+        "fr" => format!("{}\u{a0}: {count}", super::tr(lang, "Results")),
+        _ => format!("{}: {count}", super::tr(lang, "Results")),
+    }
+}
+
 /// The forms of a count in `lang`, when Neoffice has translated it.
 pub fn counted(lang: Lang, one: &str, other: &str) -> Option<(&'static str, &'static str)> {
     (lang.code() == "fr")
@@ -579,5 +593,11 @@ mod tests {
                 assert_eq!(translated.trim(), *translated, "{code}: stray whitespace in {translated:?}");
             }
         }
+    }
+
+    #[test]
+    fn the_count_of_results_is_said_in_the_language_of_the_interface() {
+        let all = ["en", "fr", "de", "it"].map(|code| found_in(Lang::from_code(code).unwrap(), 3));
+        assert_eq!(all, ["3 results", "Résultats\u{a0}: 3", "Ergebnisse: 3", "Risultati: 3"]);
     }
 }

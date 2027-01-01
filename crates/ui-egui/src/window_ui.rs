@@ -212,6 +212,8 @@ impl WordApp {
             host_switch_allowed: _,
             browser_paste: _,
             browser_paste_running: _,
+            // //// Neoffice — the Paste a text field waits for (crate::browser_clipboard).
+            field_paste: _,
             paste_event_text: _,
             // Per document: the shown document's, swapped with `parked` on a document switch.
             autosave_path: _,

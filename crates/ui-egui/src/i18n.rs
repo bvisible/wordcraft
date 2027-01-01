@@ -45,6 +45,8 @@ include!(concat!(env!("OUT_DIR"), "/craft_i18n.rs"));
 
 // //// Neoffice — added module: our own strings (the Nora pane), translated outside upstream's catalogs.
 mod neoffice;
+// //// Neoffice — the count of the Navigation pane's results, in the interface's language.
+pub(crate) use neoffice::results_found;
 
 /// The embedded catalogs, offering exactly the languages in [`LANGUAGES`]. Built on first use;
 /// a locale is parsed on its first lookup.

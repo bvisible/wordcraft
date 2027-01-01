@@ -177,6 +177,7 @@ impl WordApp {
             // //// Neoffice — see `browser_paste`.
             browser_paste: None,
             browser_paste_running: false,
+            field_paste: None,
             paste_event_text: None,
             ribbon_dropped,
             nav_search_focus,
@@ -482,6 +483,9 @@ impl WordApp {
         let roots = self.frame_roots(ui.ctx()).or_else(|| self.pass_roots.clone());
         self.pass_roots = roots.clone();
         wordcraft_engine::file_access::confine(roots.as_ref(), || self.frame_ui(ui));
+        // //// Neoffice — the paste event the framework asked the platform for in this pass, which a browser never sends
+        // (the ribbon's Paste button did nothing there): answered by our read of the clipboard.
+        crate::browser_clipboard::answer_request(self, ui.ctx());
     }
 
     /// [`WordApp::ui`] inside the frame's roots, if any.

@@ -11,6 +11,14 @@
 //! runs with its text and HTML, as Ctrl+V's would. With no text read, it runs as it did before (the
 //! document's own copy, or "the clipboard is empty"); when the browser refused to read and nothing
 //! was pasted, the status line says to paste with the keyboard, which the browser always allows.
+//!
+//! A Paste the framework asks the platform for is one more case. While the page or a field has the keyboard, the ribbon's
+//! Paste button, its key tip and a field's own menu do not reach the app: the framework sends
+//! [`egui::ViewportCommand::RequestPaste`], which eframe answers on the desktop alone: its web runner drops it, and the click
+//! did nothing and said nothing. [`answer_request`] answers it at the end of the pass that asked: on the page the Paste above
+//! runs, and for a text field (a search box, a dialog's) the browser is asked for its text, which [`take_field_paste`] puts
+//! into a later frame's input as the paste event the desktop gives. To be taken out when eframe's web runner answers the
+//! request.
 
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -135,11 +143,58 @@ pub(crate) fn poll(app: &mut WordApp) {
     }
 }
 
+/// A Paste a text field waits for: where the browser's read arrives, and the field.
+pub struct FieldPaste {
+    inbox: ClipboardInbox,
+    field: egui::Id,
+}
+
+/// The end of a pass: answers the paste the framework asked the platform for in it, which a browser leaves unanswered.
+/// It asks in the frame of the click, while it still counts as the person's gesture.
+pub(crate) fn answer_request(app: &mut WordApp, ctx: &egui::Context) {
+    let asked = || ctx.viewport(|viewport| viewport.commands.iter().any(|command| matches!(command, egui::ViewportCommand::RequestPaste)));
+    let Some(read) = app.services.read_clipboard_async.as_ref() else { return };
+    if !asked() {
+        return;
+    }
+    let field = craft::ui::runtime::focus::focused_rec(ctx).filter(|record| record.stop.text && !app.canvas.focused(ctx));
+    let Some(field) = field.map(|record| record.stop.id) else {
+        if let Err(error) = app.run("edit.paste", json!({})) {
+            log::debug!("paste: {error}");
+        }
+        return;
+    };
+    let inbox = ClipboardInbox::default();
+    read(inbox.clone());
+    app.field_paste = Some(FieldPaste { inbox, field });
+}
+
+/// Each frame's raw events, before the frame: what the browser read for a text field comes in as its paste event. It is
+/// dropped when the person pasted with the keys meanwhile, or went to another field.
+pub fn take_field_paste(app: &mut WordApp, ctx: &egui::Context, events: &mut Vec<egui::Event>) {
+    if events.iter().any(|event| matches!(event, egui::Event::Paste(_))) {
+        app.field_paste = None;
+    }
+    let Some(waiting) = &app.field_paste else { return };
+    let Some(read) = waiting.inbox.lock().unwrap_or_else(PoisonError::into_inner).take() else { return };
+    let Some(FieldPaste { field, .. }) = app.field_paste.take() else { return };
+    if craft::ui::runtime::focus::focused_rec(ctx).is_none_or(|record| record.stop.id != field) {
+        return;
+    }
+    match read.text.filter(|text| !text.is_empty()) {
+        Some(text) => events.push(egui::Event::Paste(text.replace("\r\n", "\n"))),
+        None if read.refused => app.status(tl!(CLIPBOARD_REFUSED).to_string()),
+        None => {}
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::cell::RefCell;
     use std::rc::Rc;
 
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::{By, Queryable as _};
     use serde_json::json;
     use wordcraft_engine::Session;
 
@@ -220,5 +275,98 @@ mod tests {
         a.run("edit.paste", json!({PASTE_EVENT_TEXT: " event"})).unwrap();
         assert!(reads.borrow().is_empty());
         assert_eq!(first_para(&a), "explicit event");
+    }
+
+    type Shown = egui_kittest::Harness<'static, WordApp>;
+
+    /// The app drawn as the browser draws it: nothing answers a paste request of the framework.
+    fn shown(app: WordApp) -> Shown {
+        let mut h = crate::test_harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_ui_state(
+            |ui, app: &mut WordApp| {
+                app.logic(&ui.ctx().clone());
+                app.ui(ui);
+            },
+            app,
+        );
+        crate::test_harness::frames(&mut h, 6);
+        h
+    }
+
+    /// The button's click reached no one in a browser: the framework asked it for a paste event.
+    #[test]
+    fn the_ribbon_s_paste_button_pastes_while_the_page_has_the_keyboard() {
+        let (a, reads) = app();
+        let mut h = shown(a);
+        let ctx = h.ctx.clone();
+        h.state_mut().canvas.focus_page(&ctx);
+        crate::test_harness::frames(&mut h, 2);
+        assert!(h.state().canvas.focused(&ctx), "the page has the keyboard");
+        h.query_all(By::new().role(Role::Button).label(tl!("Paste"))).next().unwrap().click();
+        crate::test_harness::frames(&mut h, 3);
+        assert_eq!(reads.borrow().len(), 1, "one click, one read");
+        answer(&reads, ClipboardRead { text: Some("from elsewhere".into()), ..Default::default() });
+        crate::test_harness::frames(&mut h, 3);
+        assert_eq!(first_para(h.state()), "from elsewhere");
+        assert_eq!(reads.borrow().len(), 1);
+    }
+
+    /// A search box whose own menu's Paste was clicked.
+    fn search_box_asked() -> (Shown, Reads) {
+        let (a, reads) = app();
+        let mut h = shown(a);
+        h.state_mut().run("edit.find", json!({})).unwrap();
+        crate::test_harness::frames(&mut h, 4);
+        h.query_all_by_role(Role::TextInput).find(|node| node.is_focused()).unwrap().click_secondary();
+        crate::test_harness::frames(&mut h, 4);
+        h.query_all(By::new().role(Role::MenuItem).label_contains(tl!("Paste"))).next().unwrap().click();
+        crate::test_harness::frames(&mut h, 3);
+        assert_eq!(reads.borrow().len(), 1, "the browser is asked once");
+        (h, reads)
+    }
+
+    /// What the host does with a frame's events ([`take_field_paste`]), then the frame.
+    fn next_frame(h: &mut Shown, mut events: Vec<egui::Event>) -> Vec<String> {
+        let ctx = h.ctx.clone();
+        take_field_paste(h.state_mut(), &ctx, &mut events);
+        let pasted = events.iter().filter_map(|e| if let egui::Event::Paste(text) = e { Some(text.clone()) } else { None }).collect();
+        for event in events {
+            h.event(event);
+        }
+        crate::test_harness::frames(h, 2);
+        pasted
+    }
+
+    #[test]
+    fn a_field_s_paste_gets_the_text_the_browser_read() {
+        let (mut h, reads) = search_box_asked();
+        assert!(next_frame(&mut h, Vec::new()).is_empty(), "nothing before the browser answers");
+        answer(&reads, ClipboardRead { text: Some("two\r\nlines".into()), ..Default::default() });
+        assert_eq!(next_frame(&mut h, Vec::new()), ["two\nlines"]);
+        assert!(next_frame(&mut h, Vec::new()).is_empty(), "once");
+        assert_eq!(first_para(h.state()), "", "the page takes nothing of it");
+    }
+
+    #[test]
+    fn a_field_s_paste_is_dropped_when_the_keys_pasted_meanwhile_or_the_field_was_left() {
+        let (mut h, reads) = search_box_asked();
+        assert_eq!(next_frame(&mut h, vec![egui::Event::Paste("by the keys".into())]), ["by the keys"]);
+        answer(&reads, ClipboardRead { text: Some("late".into()), ..Default::default() });
+        assert!(next_frame(&mut h, Vec::new()).is_empty(), "the keys' paste was the paste");
+
+        let (mut h, reads) = search_box_asked();
+        let ctx = h.ctx.clone();
+        h.state_mut().canvas.focus_page(&ctx);
+        crate::test_harness::frames(&mut h, 2);
+        answer(&reads, ClipboardRead { text: Some("late".into()), ..Default::default() });
+        assert!(next_frame(&mut h, Vec::new()).is_empty(), "the field was left");
+        assert_eq!(first_para(h.state()), "");
+    }
+
+    #[test]
+    fn a_field_s_refused_read_says_to_use_the_keyboard() {
+        let (mut h, reads) = search_box_asked();
+        answer(&reads, ClipboardRead { refused: true, ..Default::default() });
+        assert!(next_frame(&mut h, Vec::new()).is_empty());
+        assert_eq!(h.state().status.as_ref().map(|s| s.text.as_str()), Some(CLIPBOARD_REFUSED));
     }
 }
